@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TravelGo - Your Travel Partner{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-plane-departure"></i>
+                <span>TravelGo</span>
+            </a>
+            
+            <ul class="nav-menu">
+                <li><a href="{{ url_for('index') }}" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="{{ url_for('flights.flights') }}" class="nav-link"><i class="fas fa-plane"></i> Flights</a></li>
+                <li><a href="{{ url_for('hotels.hotels') }}" class="nav-link"><i class="fas fa-hotel"></i> Hotels</a></li>
+                <li><a href="{{ url_for('trains.trains') }}" class="nav-link"><i class="fas fa-train"></i> Trains</a></li>
+                <li><a href="{{ url_for('buses.buses') }}" class="nav-link"><i class="fas fa-bus"></i> Buses</a></li>
+                <li><a href="{{ url_for('search') }}" class="nav-link"><i class="fas fa-search"></i> Search</a></li>
+            </ul>
+            
+            <div class="nav-auth">
+                <!-- Dark Mode Toggle -->
+                <button class="theme-toggle" id="theme-toggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                
+                {% if logged_in %}
+                    <div class="notification-center" id="notificationCenter">
+                        <button class="notification-btn" id="notificationBtn" title="Notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="notificationBadge">0</span>
+                        </button>
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <div class="notification-header">
+                                <h4>Notifications</h4>
+                                <button class="mark-all-read" id="markAllRead">Mark all read</button>
+                            </div>
+                            <div class="notification-list" id="notificationList"></div>
+                            <div class="notification-empty" id="notificationEmpty">No notifications yet</div>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('bookings.booking_history') }}" class="btn btn-outline">
+                        <i class="fas fa-history"></i> Bookings
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-primary">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline">Login</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Register</a>
+                {% endif %}
+            </div>
+            
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button class="flash-close">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3><i class="fas fa-plane-departure"></i> TravelGo</h3>
+                <p>Your unified travel booking platform. Book flights, hotels, trains, and buses all in one place.</p>
+                <p><strong>Organization:</strong> MARTBRIDGE</p>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('flights.flights') }}">Flights</a></li>
+                    <li><a href="{{ url_for('hotels.hotels') }}">Hotels</a></li>
+                    <li><a href="{{ url_for('trains.trains') }}">Trains</a></li>
+                    <li><a href="{{ url_for('buses.buses') }}">Buses</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Connect With Us</h4>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 TravelGo by MARTBRIDGE. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+        
+        if (hamburger) {
+            hamburger.addEventListener('click', () => {
+                hamburger.classList.toggle('active');
+                navMenu.classList.toggle('active');
+            });
+        }
+        
+        // Flash message close
+        document.querySelectorAll('.flash-close').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.parentElement.remove();
+            });
+        });
+        
+        // Auto-hide flash messages
+        setTimeout(() => {
+            document.querySelectorAll('.flash-message').forEach(msg => {
+                msg.style.opacity = '0';
+                setTimeout(() => msg.remove(), 300);
+            });
+        }, 5000);
+        
+        // Dark Mode Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const htmlElement = document.documentElement;
+        
+        // Check for saved theme preference or default to light
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        updateIcon(savedTheme);
+        
+        function updateIcon(theme) {
+            if (theme === 'dark') {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        }
+        
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = htmlElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                
+                htmlElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateIcon(newTheme);
+            });
+        }
+
+        // Notification center (stores page notifications across pages)
+        const notificationBtn = document.getElementById('notificationBtn');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const notificationList = document.getElementById('notificationList');
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationEmpty = document.getElementById('notificationEmpty');
+        const markAllReadBtn = document.getElementById('markAllRead');
+        const notificationsKey = 'travelgo_notifications';
+
+        function getNotifications() {
+            try {
+                return JSON.parse(localStorage.getItem(notificationsKey) || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveNotifications(items) {
+            localStorage.setItem(notificationsKey, JSON.stringify(items.slice(0, 100)));
+        }
+
+        function addNotification(type, message) {
+            const trimmed = (message || '').trim();
+            if (!trimmed) return;
+
+            const current = getNotifications();
+            const duplicate = current.find(
+                n => n.message === trimmed && Date.now() - n.timestamp < 8000
+            );
+            if (duplicate) return;
+
+            current.unshift({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                type: type || 'info',
+                message: trimmed,
+                timestamp: Date.now(),
+                read: false
+            });
+            saveNotifications(current);
+        }
+
+        function formatTime(ts) {
+            const diffSec = Math.floor((Date.now() - ts) / 1000);
+            if (diffSec < 60) return 'just now';
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+            return `${Math.floor(diffSec / 86400)}d ago`;
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderNotifications() {
+            if (!notificationList || !notificationBadge) return;
+            const current = getNotifications();
+            const unreadCount = current.filter(n => !n.read).length;
+            notificationBadge.textContent = unreadCount;
+            notificationBadge.style.display = unreadCount > 0 ? 'inline-flex' : 'none';
+
+            notificationList.innerHTML = '';
+            if (!current.length) {
+                notificationEmpty.style.display = 'block';
+                return;
+            }
+
+            notificationEmpty.style.display = 'none';
+            current.slice(0, 12).forEach(n => {
+                const item = document.createElement('div');
+                item.className = `notification-item ${n.read ? '' : 'unread'}`;
+                item.innerHTML = `
+                    <div class="notification-dot ${n.type}"></div>
+                    <div class="notification-content">
+                        <p>${escapeHtml(n.message)}</p>
+                        <small>${formatTime(n.timestamp)}</small>
+                    </div>
+                `;
+                item.addEventListener('click', () => {
+                    const all = getNotifications();
+                    const idx = all.findIndex(x => x.id === n.id);
+                    if (idx >= 0) {
+                        all[idx].read = true;
+                        saveNotifications(all);
+                        renderNotifications();
+                    }
+                });
+                notificationList.appendChild(item);
+            });
+        }
+
+        if (notificationBtn && notificationDropdown) {
+            notificationBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                notificationDropdown.classList.toggle('open');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!document.getElementById('notificationCenter')?.contains(e.target)) {
+                    notificationDropdown.classList.remove('open');
+                }
+            });
+        }
+
+        if (markAllReadBtn) {
+            markAllReadBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const current = getNotifications().map(n => ({ ...n, read: true }));
+                saveNotifications(current);
+                renderNotifications();
+            });
+        }
+
+        // Capture visible flash messages as notifications for the center
+        document.querySelectorAll('.flash-message').forEach(el => {
+            const text = el.querySelector('span')?.textContent || '';
+            let category = 'info';
+            if (el.classList.contains('flash-success')) category = 'success';
+            if (el.classList.contains('flash-error')) category = 'error';
+            if (el.classList.contains('flash-warning')) category = 'warning';
+            addNotification(category, text);
+        });
+
+        renderNotifications();
+
+        // City Autocomplete System
+        const indianCities = [
+            // Major Metro Cities
+            { name: 'Mumbai', state: 'Maharashtra' },
+            { name: 'New Mumbai', state: 'Maharashtra' },
+            { name: 'Delhi', state: 'Delhi' },
+            { name: 'New Delhi', state: 'Delhi' },
+            { name: 'Bangalore', state: 'Karnataka' },
+            { name: 'Bengaluru', state: 'Karnataka' },
+            { name: 'Hyderabad', state: 'Telangana' },
+            { name: 'Chennai', state: 'Tamil Nadu' },
+            { name: 'Kolkata', state: 'West Bengal' },
+            { name: 'Pune', state: 'Maharashtra' },
+            { name: 'Ahmedabad', state: 'Gujarat' },
+            
+            // Tamil Nadu Cities
+            { name: 'Coimbatore', state: 'Tamil Nadu' },
+            { name: 'Madurai', state: 'Tamil Nadu' },
+            { name: 'Tiruchirappalli', state: 'Tamil Nadu' },
+            { name: 'Trichy', state: 'Tamil Nadu' },
+            { name: 'Salem', state: 'Tamil Nadu' },
+            { name: 'Erode', state: 'Tamil Nadu' },
+            { name: 'Tirunelveli', state: 'Tamil Nadu' },
+            { name: 'Vellore', state: 'Tamil Nadu' },
+            { name: 'Thanjavur', state: 'Tamil Nadu' },
+            { name: 'Kanchipuram', state: 'Tamil Nadu' },
+            { name: 'Thoothukudi', state: 'Tamil Nadu' },
+            { name: 'Tuticorin', state: 'Tamil Nadu' },
+            { name: 'Nagercoil', state: 'Tamil Nadu' },
+            { name: 'Dindigul', state: 'Tamil Nadu' },
+            { name: 'Karur', state: 'Tamil Nadu' },
+            { name: 'Kumbakonam', state: 'Tamil Nadu' },
+            { name: 'Ramanathapuram', state: 'Tamil Nadu' },
+            { name: 'Cuddalore', state: 'Tamil Nadu' },
+            { name: 'Tirupur', state: 'Tamil Nadu' },
+            { name: 'Hosur', state: 'Tamil Nadu' },
+            { name: 'Ooty', state: 'Tamil Nadu' },
+            { name: 'Pondicherry', state: 'Puducherry' },
+            { name: 'Puducherry', state: 'Puducherry' },
+            { name: 'Kodaikanal', state: 'Tamil Nadu' },
+            { name: 'Pollachi', state: 'Tamil Nadu' },
+            { name: 'Sivakasi', state: 'Tamil Nadu' },
+            { name: 'Namakkal', state: 'Tamil Nadu' },
+            { name: 'Villupuram', state: 'Tamil Nadu' },
+            { name: 'Krishnagiri', state: 'Tamil Nadu' },
+            { name: 'Dharmapuri', state: 'Tamil Nadu' },
+            { name: 'Ariyalur', state: 'Tamil Nadu' },
+            { name: 'Perambalur', state: 'Tamil Nadu' },
+            { name: 'Nagapattinam', state: 'Tamil Nadu' },
+            
+            // Karnataka Cities
+            { name: 'Mysore', state: 'Karnataka' },
+            { name: 'Mysuru', state: 'Karnataka' },
+            { name: 'Mangalore', state: 'Karnataka' },
+            { name: 'Mangaluru', state: 'Karnataka' },
+            { name: 'Hubli', state: 'Karnataka' },
+            { name: 'Belgaum', state: 'Karnataka' },
+            { name: 'Belagavi', state: 'Karnataka' },
+            { name: 'Davangere', state: 'Karnataka' },
+            { name: 'Shimoga', state: 'Karnataka' },
+            { name: 'Tumkur', state: 'Karnataka' },
+            { name: 'Udupi', state: 'Karnataka' },
+            { name: 'Bidar', state: 'Karnataka' },
+            { name: 'Raichur', state: 'Karnataka' },
+            { name: 'Gulbarga', state: 'Karnataka' },
+            { name: 'Kalaburagi', state: 'Karnataka' },
+            { name: 'Hassan', state: 'Karnataka' },
+            { name: 'Chitradurga', state: 'Karnataka' },
+            { name: 'Bellary', state: 'Karnataka' },
+            
+            // Maharashtra Cities
+            { name: 'Nagpur', state: 'Maharashtra' },
+            { name: 'Nashik', state: 'Maharashtra' },
+            { name: 'Aurangabad', state: 'Maharashtra' },
+            { name: 'Thane', state: 'Maharashtra' },
+            { name: 'Solapur', state: 'Maharashtra' },
+            { name: 'Kolhapur', state: 'Maharashtra' },
+            { name: 'Sangli', state: 'Maharashtra' },
+            { name: 'Satara', state: 'Maharashtra' },
+            { name: 'Latur', state: 'Maharashtra' },
+            { name: 'Nanded', state: 'Maharashtra' },
+            { name: 'Jalgaon', state: 'Maharashtra' },
+            { name: 'Amravati', state: 'Maharashtra' },
+            { name: 'Akola', state: 'Maharashtra' },
+            { name: 'Chandrapur', state: 'Maharashtra' },
+            { name: 'Ratnagiri', state: 'Maharashtra' },
+            { name: 'Dhule', state: 'Maharashtra' },
+            { name: 'Palghar', state: 'Maharashtra' },
+            { name: 'Lonavala', state: 'Maharashtra' },
+            { name: 'Mahabaleshwar', state: 'Maharashtra' },
+            { name: 'Shirdi', state: 'Maharashtra' },
+            
+            // Gujarat Cities
+            { name: 'Surat', state: 'Gujarat' },
+            { name: 'Vadodara', state: 'Gujarat' },
+            { name: 'Rajkot', state: 'Gujarat' },
+            { name: 'Bhavnagar', state: 'Gujarat' },
+            { name: 'Gandhinagar', state: 'Gujarat' },
+            { name: 'Jamnagar', state: 'Gujarat' },
+            { name: 'Junagadh', state: 'Gujarat' },
+            { name: 'Anand', state: 'Gujarat' },
+            { name: 'Nadiad', state: 'Gujarat' },
+            { name: 'Morbi', state: 'Gujarat' },
+            { name: 'Mehsana', state: 'Gujarat' },
+            { name: 'Bharuch', state: 'Gujarat' },
+            { name: 'Porbandar', state: 'Gujarat' },
+            { name: 'Dwarka', state: 'Gujarat' },
+            { name: 'Kutch', state: 'Gujarat' },
+            { name: 'Bhuj', state: 'Gujarat' },
+            { name: 'Somnath', state: 'Gujarat' },
+            
+            // Rajasthan Cities
+            { name: 'Jaipur', state: 'Rajasthan' },
+            { name: 'Jodhpur', state: 'Rajasthan' },
+            { name: 'Udaipur', state: 'Rajasthan' },
+            { name: 'Kota', state: 'Rajasthan' },
+            { name: 'Ajmer', state: 'Rajasthan' },
+            { name: 'Bikaner', state: 'Rajasthan' },
+            { name: 'Jaisalmer', state: 'Rajasthan' },
+            { name: 'Pushkar', state: 'Rajasthan' },
+            { name: 'Mount Abu', state: 'Rajasthan' },
+            { name: 'Alwar', state: 'Rajasthan' },
+            { name: 'Bhilwara', state: 'Rajasthan' },
+            { name: 'Sikar', state: 'Rajasthan' },
+            { name: 'Pali', state: 'Rajasthan' },
+            { name: 'Sri Ganganagar', state: 'Rajasthan' },
+            { name: 'Chittorgarh', state: 'Rajasthan' },
+            { name: 'Tonk', state: 'Rajasthan' },
+            { name: 'Barmer', state: 'Rajasthan' },
+            { name: 'Sawai Madhopur', state: 'Rajasthan' },
+            
+            // Uttar Pradesh Cities
+            { name: 'Lucknow', state: 'Uttar Pradesh' },
+            { name: 'Kanpur', state: 'Uttar Pradesh' },
+            { name: 'Agra', state: 'Uttar Pradesh' },
+            { name: 'Varanasi', state: 'Uttar Pradesh' },
+            { name: 'Noida', state: 'Uttar Pradesh' },
+            { name: 'Ghaziabad', state: 'Uttar Pradesh' },
+            { name: 'Meerut', state: 'Uttar Pradesh' },
+            { name: 'Allahabad', state: 'Uttar Pradesh' },
+            { name: 'Prayagraj', state: 'Uttar Pradesh' },
+            { name: 'Bareilly', state: 'Uttar Pradesh' },
+            { name: 'Aligarh', state: 'Uttar Pradesh' },
+            { name: 'Moradabad', state: 'Uttar Pradesh' },
+            { name: 'Saharanpur', state: 'Uttar Pradesh' },
+            { name: 'Gorakhpur', state: 'Uttar Pradesh' },
+            { name: 'Faizabad', state: 'Uttar Pradesh' },
+            { name: 'Ayodhya', state: 'Uttar Pradesh' },
+            { name: 'Mathura', state: 'Uttar Pradesh' },
+            { name: 'Vrindavan', state: 'Uttar Pradesh' },
+            { name: 'Jhansi', state: 'Uttar Pradesh' },
+            { name: 'Firozabad', state: 'Uttar Pradesh' },
+            { name: 'Muzaffarnagar', state: 'Uttar Pradesh' },
+            { name: 'Sultanpur', state: 'Uttar Pradesh' },
+            { name: 'Rae Bareli', state: 'Uttar Pradesh' },
+            { name: 'Greater Noida', state: 'Uttar Pradesh' },
+            
+            // West Bengal Cities
+            { name: 'Siliguri', state: 'West Bengal' },
+            { name: 'Asansol', state: 'West Bengal' },
+            { name: 'Durgapur', state: 'West Bengal' },
+            { name: 'Howrah', state: 'West Bengal' },
+            { name: 'Darjeeling', state: 'West Bengal' },
+            { name: 'Haldia', state: 'West Bengal' },
+            { name: 'Kharagpur', state: 'West Bengal' },
+            { name: 'Burdwan', state: 'West Bengal' },
+            { name: 'Malda', state: 'West Bengal' },
+            { name: 'Kalyani', state: 'West Bengal' },
+            { name: 'Shantiniketan', state: 'West Bengal' },
+            { name: 'Digha', state: 'West Bengal' },
+            
+            // Kerala Cities
+            { name: 'Kochi', state: 'Kerala' },
+            { name: 'Thiruvananthapuram', state: 'Kerala' },
+            { name: 'Trivandrum', state: 'Kerala' },
+            { name: 'Kozhikode', state: 'Kerala' },
+            { name: 'Calicut', state: 'Kerala' },
+            { name: 'Thrissur', state: 'Kerala' },
+            { name: 'Kollam', state: 'Kerala' },
+            { name: 'Kannur', state: 'Kerala' },
+            { name: 'Alappuzha', state: 'Kerala' },
+            { name: 'Alleppey', state: 'Kerala' },
+            { name: 'Palakkad', state: 'Kerala' },
+            { name: 'Kottayam', state: 'Kerala' },
+            { name: 'Munnar', state: 'Kerala' },
+            { name: 'Wayanad', state: 'Kerala' },
+            { name: 'Idukki', state: 'Kerala' },
+            { name: 'Thekkady', state: 'Kerala' },
+            { name: 'Kasaragod', state: 'Kerala' },
+            { name: 'Malappuram', state: 'Kerala' },
+            
+            // Punjab & Haryana Cities
+            { name: 'Chandigarh', state: 'Punjab' },
+            { name: 'Ludhiana', state: 'Punjab' },
+            { name: 'Amritsar', state: 'Punjab' },
+            { name: 'Jalandhar', state: 'Punjab' },
+            { name: 'Patiala', state: 'Punjab' },
+            { name: 'Bathinda', state: 'Punjab' },
+            { name: 'Mohali', state: 'Punjab' },
+            { name: 'Pathankot', state: 'Punjab' },
+            { name: 'Gurugram', state: 'Haryana' },
+            { name: 'Gurgaon', state: 'Haryana' },
+            { name: 'Faridabad', state: 'Haryana' },
+            { name: 'Panipat', state: 'Haryana' },
+            { name: 'Ambala', state: 'Haryana' },
+            { name: 'Karnal', state: 'Haryana' },
+            { name: 'Hisar', state: 'Haryana' },
+            { name: 'Rohtak', state: 'Haryana' },
+            { name: 'Sonipat', state: 'Haryana' },
+            { name: 'Kurukshetra', state: 'Haryana' },
+            
+            // Madhya Pradesh Cities
+            { name: 'Indore', state: 'Madhya Pradesh' },
+            { name: 'Bhopal', state: 'Madhya Pradesh' },
+            { name: 'Gwalior', state: 'Madhya Pradesh' },
+            { name: 'Jabalpur', state: 'Madhya Pradesh' },
+            { name: 'Ujjain', state: 'Madhya Pradesh' },
+            { name: 'Sagar', state: 'Madhya Pradesh' },
+            { name: 'Dewas', state: 'Madhya Pradesh' },
+            { name: 'Satna', state: 'Madhya Pradesh' },
+            { name: 'Rewa', state: 'Madhya Pradesh' },
+            { name: 'Khajuraho', state: 'Madhya Pradesh' },
+            { name: 'Orchha', state: 'Madhya Pradesh' },
+            { name: 'Pachmarhi', state: 'Madhya Pradesh' },
+            
+            // Andhra Pradesh & Telangana
+            { name: 'Vijayawada', state: 'Andhra Pradesh' },
+            { name: 'Visakhapatnam', state: 'Andhra Pradesh' },
+            { name: 'Vizag', state: 'Andhra Pradesh' },
+            { name: 'Guntur', state: 'Andhra Pradesh' },
+            { name: 'Warangal', state: 'Telangana' },
+            { name: 'Tirupati', state: 'Andhra Pradesh' },
+            { name: 'Nellore', state: 'Andhra Pradesh' },
+            { name: 'Kurnool', state: 'Andhra Pradesh' },
+            { name: 'Rajahmundry', state: 'Andhra Pradesh' },
+            { name: 'Kakinada', state: 'Andhra Pradesh' },
+            { name: 'Kadapa', state: 'Andhra Pradesh' },
+            { name: 'Anantapur', state: 'Andhra Pradesh' },
+            { name: 'Amaravati', state: 'Andhra Pradesh' },
+            { name: 'Secunderabad', state: 'Telangana' },
+            { name: 'Nizamabad', state: 'Telangana' },
+            { name: 'Karimnagar', state: 'Telangana' },
+            { name: 'Khammam', state: 'Telangana' },
+            { name: 'Mahbubnagar', state: 'Telangana' },
+            
+            // Bihar & Jharkhand
+            { name: 'Patna', state: 'Bihar' },
+            { name: 'Gaya', state: 'Bihar' },
+            { name: 'Ranchi', state: 'Jharkhand' },
+            { name: 'Jamshedpur', state: 'Jharkhand' },
+            { name: 'Dhanbad', state: 'Jharkhand' },
+            { name: 'Muzaffarpur', state: 'Bihar' },
+            { name: 'Bhagalpur', state: 'Bihar' },
+            { name: 'Darbhanga', state: 'Bihar' },
+            { name: 'Bihar Sharif', state: 'Bihar' },
+            { name: 'Bodh Gaya', state: 'Bihar' },
+            { name: 'Rajgir', state: 'Bihar' },
+            { name: 'Nalanda', state: 'Bihar' },
+            { name: 'Bokaro', state: 'Jharkhand' },
+            { name: 'Deoghar', state: 'Jharkhand' },
+            { name: 'Hazaribagh', state: 'Jharkhand' },
+            
+            // Odisha Cities
+            { name: 'Bhubaneswar', state: 'Odisha' },
+            { name: 'Cuttack', state: 'Odisha' },
+            { name: 'Puri', state: 'Odisha' },
+            { name: 'Rourkela', state: 'Odisha' },
+            { name: 'Brahmapur', state: 'Odisha' },
+            { name: 'Sambalpur', state: 'Odisha' },
+            { name: 'Konark', state: 'Odisha' },
+            
+            // Chhattisgarh Cities
+            { name: 'Raipur', state: 'Chhattisgarh' },
+            { name: 'Bilaspur', state: 'Chhattisgarh' },
+            { name: 'Durg', state: 'Chhattisgarh' },
+            { name: 'Bhilai', state: 'Chhattisgarh' },
+            { name: 'Korba', state: 'Chhattisgarh' },
+            { name: 'Jagdalpur', state: 'Chhattisgarh' },
+            
+            // Northeast India
+            { name: 'Guwahati', state: 'Assam' },
+            { name: 'Dibrugarh', state: 'Assam' },
+            { name: 'Jorhat', state: 'Assam' },
+            { name: 'Silchar', state: 'Assam' },
+            { name: 'Tezpur', state: 'Assam' },
+            { name: 'Tinsukia', state: 'Assam' },
+            { name: 'Imphal', state: 'Manipur' },
+            { name: 'Shillong', state: 'Meghalaya' },
+            { name: 'Aizawl', state: 'Mizoram' },
+            { name: 'Agartala', state: 'Tripura' },
+            { name: 'Kohima', state: 'Nagaland' },
+            { name: 'Dimapur', state: 'Nagaland' },
+            { name: 'Itanagar', state: 'Arunachal Pradesh' },
+            { name: 'Gangtok', state: 'Sikkim' },
+            
+            // Uttarakhand & Himachal
+            { name: 'Dehradun', state: 'Uttarakhand' },
+            { name: 'Haridwar', state: 'Uttarakhand' },
+            { name: 'Rishikesh', state: 'Uttarakhand' },
+            { name: 'Nainital', state: 'Uttarakhand' },
+            { name: 'Mussoorie', state: 'Uttarakhand' },
+            { name: 'Almora', state: 'Uttarakhand' },
+            { name: 'Roorkee', state: 'Uttarakhand' },
+            { name: 'Haldwani', state: 'Uttarakhand' },
+            { name: 'Rudrapur', state: 'Uttarakhand' },
+            { name: 'Kashipur', state: 'Uttarakhand' },
+            { name: 'Jim Corbett', state: 'Uttarakhand' },
+            { name: 'Kedarnath', state: 'Uttarakhand' },
+            { name: 'Badrinath', state: 'Uttarakhand' },
+            { name: 'Shimla', state: 'Himachal Pradesh' },
+            { name: 'Manali', state: 'Himachal Pradesh' },
+            { name: 'Dharamshala', state: 'Himachal Pradesh' },
+            { name: 'Kullu', state: 'Himachal Pradesh' },
+            { name: 'Dalhousie', state: 'Himachal Pradesh' },
+            { name: 'Kasol', state: 'Himachal Pradesh' },
+            { name: 'Solan', state: 'Himachal Pradesh' },
+            { name: 'Mcleodganj', state: 'Himachal Pradesh' },
+            { name: 'Spiti Valley', state: 'Himachal Pradesh' },
+            
+            // Jammu & Kashmir and Ladakh
+            { name: 'Jammu', state: 'Jammu & Kashmir' },
+            { name: 'Srinagar', state: 'Jammu & Kashmir' },
+            { name: 'Gulmarg', state: 'Jammu & Kashmir' },
+            { name: 'Pahalgam', state: 'Jammu & Kashmir' },
+            { name: 'Sonmarg', state: 'Jammu & Kashmir' },
+            { name: 'Vaishno Devi', state: 'Jammu & Kashmir' },
+            { name: 'Leh', state: 'Ladakh' },
+            { name: 'Ladakh', state: 'Ladakh' },
+            { name: 'Kargil', state: 'Ladakh' },
+            
+            // Goa
+            { name: 'Goa', state: 'Goa' },
+            { name: 'Panaji', state: 'Goa' },
+            { name: 'Margao', state: 'Goa' },
+            { name: 'Vasco da Gama', state: 'Goa' },
+            { name: 'Mapusa', state: 'Goa' },
+            
+            // International Destinations - Asia
+            { name: 'Dubai', state: 'UAE' },
+            { name: 'Abu Dhabi', state: 'UAE' },
+            { name: 'Sharjah', state: 'UAE' },
+            { name: 'Singapore', state: 'Singapore' },
+            { name: 'Bangkok', state: 'Thailand' },
+            { name: 'Phuket', state: 'Thailand' },
+            { name: 'Pattaya', state: 'Thailand' },
+            { name: 'Chiang Mai', state: 'Thailand' },
+            { name: 'Kuala Lumpur', state: 'Malaysia' },
+            { name: 'Langkawi', state: 'Malaysia' },
+            { name: 'Bali', state: 'Indonesia' },
+            { name: 'Jakarta', state: 'Indonesia' },
+            { name: 'Tokyo', state: 'Japan' },
+            { name: 'Osaka', state: 'Japan' },
+            { name: 'Seoul', state: 'South Korea' },
+            { name: 'Hong Kong', state: 'China' },
+            { name: 'Beijing', state: 'China' },
+            { name: 'Shanghai', state: 'China' },
+            { name: 'Colombo', state: 'Sri Lanka' },
+            { name: 'Kathmandu', state: 'Nepal' },
+            { name: 'Dhaka', state: 'Bangladesh' },
+            { name: 'Maldives', state: 'Maldives' },
+            { name: 'Male', state: 'Maldives' },
+            { name: 'Manila', state: 'Philippines' },
+            { name: 'Ho Chi Minh City', state: 'Vietnam' },
+            { name: 'Hanoi', state: 'Vietnam' },
+            
+            // International - Europe
+            { name: 'London', state: 'UK' },
+            { name: 'Manchester', state: 'UK' },
+            { name: 'Edinburgh', state: 'UK' },
+            { name: 'Paris', state: 'France' },
+            { name: 'Rome', state: 'Italy' },
+            { name: 'Milan', state: 'Italy' },
+            { name: 'Venice', state: 'Italy' },
+            { name: 'Barcelona', state: 'Spain' },
+            { name: 'Madrid', state: 'Spain' },
+            { name: 'Berlin', state: 'Germany' },
+            { name: 'Munich', state: 'Germany' },
+            { name: 'Frankfurt', state: 'Germany' },
+            { name: 'Amsterdam', state: 'Netherlands' },
+            { name: 'Zurich', state: 'Switzerland' },
+            { name: 'Geneva', state: 'Switzerland' },
+            { name: 'Vienna', state: 'Austria' },
+            { name: 'Prague', state: 'Czech Republic' },
+            { name: 'Istanbul', state: 'Turkey' },
+            { name: 'Athens', state: 'Greece' },
+            { name: 'Lisbon', state: 'Portugal' },
+            { name: 'Moscow', state: 'Russia' },
+            
+            // International - Americas
+            { name: 'New York', state: 'USA' },
+            { name: 'Los Angeles', state: 'USA' },
+            { name: 'San Francisco', state: 'USA' },
+            { name: 'Chicago', state: 'USA' },
+            { name: 'Las Vegas', state: 'USA' },
+            { name: 'Miami', state: 'USA' },
+            { name: 'Washington DC', state: 'USA' },
+            { name: 'Boston', state: 'USA' },
+            { name: 'Seattle', state: 'USA' },
+            { name: 'Houston', state: 'USA' },
+            { name: 'Dallas', state: 'USA' },
+            { name: 'Toronto', state: 'Canada' },
+            { name: 'Vancouver', state: 'Canada' },
+            { name: 'Montreal', state: 'Canada' },
+            { name: 'Sao Paulo', state: 'Brazil' },
+            { name: 'Rio de Janeiro', state: 'Brazil' },
+            { name: 'Mexico City', state: 'Mexico' },
+            { name: 'Cancun', state: 'Mexico' },
+            
+            // International - Oceania & Africa
+            { name: 'Sydney', state: 'Australia' },
+            { name: 'Melbourne', state: 'Australia' },
+            { name: 'Auckland', state: 'New Zealand' },
+            { name: 'Fiji', state: 'Fiji' },
+            { name: 'Cairo', state: 'Egypt' },
+            { name: 'Nairobi', state: 'Kenya' },
+            { name: 'Cape Town', state: 'South Africa' },
+            { name: 'Johannesburg', state: 'South Africa' },
+            { name: 'Mauritius', state: 'Mauritius' },
+            { name: 'Seychelles', state: 'Seychelles' },
+            
+            // Middle East
+            { name: 'Doha', state: 'Qatar' },
+            { name: 'Riyadh', state: 'Saudi Arabia' },
+            { name: 'Jeddah', state: 'Saudi Arabia' },
+            { name: 'Muscat', state: 'Oman' },
+            { name: 'Bahrain', state: 'Bahrain' },
+            { name: 'Kuwait City', state: 'Kuwait' }
+        ];
+
+        function initCityAutocomplete() {
+            const cityInputs = document.querySelectorAll('input[name="source"], input[name="destination"], input[name="city"]');
+            
+            cityInputs.forEach(input => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'autocomplete-wrapper';
+                input.parentNode.insertBefore(wrapper, input);
+                wrapper.appendChild(input);
+                
+                const dropdown = document.createElement('div');
+                dropdown.className = 'autocomplete-dropdown';
+                wrapper.appendChild(dropdown);
+                
+                let currentFocus = -1;
+                
+                input.addEventListener('input', function() {
+                    const value = this.value.trim().toLowerCase();
+                    dropdown.innerHTML = '';
+                    currentFocus = -1;
+                    
+                    if (!value) {
+                        dropdown.style.display = 'none';
+                        return;
+                    }
+                    
+                    const matches = indianCities.filter(city => 
+                        city.name.toLowerCase().startsWith(value) ||
+                        city.name.toLowerCase().includes(' ' + value) ||
+                        city.state.toLowerCase().startsWith(value)
+                    ).slice(0, 8);
+                    
+                    if (matches.length === 0) {
+                        dropdown.style.display = 'none';
+                        return;
+                    }
+                    
+                    matches.forEach((city, index) => {
+                        const item = document.createElement('div');
+                        item.className = 'autocomplete-item';
+                        
+                        const cityName = city.name;
+                        const startIdx = cityName.toLowerCase().indexOf(value);
+                        let displayName = cityName;
+                        
+                        if (startIdx !== -1) {
+                            displayName = cityName.substring(0, startIdx) + 
+                                '<strong>' + cityName.substring(startIdx, startIdx + value.length) + '</strong>' + 
+                                cityName.substring(startIdx + value.length);
+                        }
+                        
+                        item.innerHTML = `
+                            <div class="autocomplete-city">${displayName}</div>
+                            <div class="autocomplete-state">${city.state}</div>
+                        `;
+                        
+                        item.addEventListener('click', function() {
+                            input.value = city.name;
+                            dropdown.style.display = 'none';
+                        });
+                        
+                        dropdown.appendChild(item);
+                    });
+                    
+                    dropdown.style.display = 'block';
+                });
+                
+                input.addEventListener('keydown', function(e) {
+                    const items = dropdown.querySelectorAll('.autocomplete-item');
+                    if (!items.length) return;
+                    
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        currentFocus++;
+                        if (currentFocus >= items.length) currentFocus = 0;
+                        setActive(items);
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        currentFocus--;
+                        if (currentFocus < 0) currentFocus = items.length - 1;
+                        setActive(items);
+                    } else if (e.key === 'Enter') {
+                        if (currentFocus > -1 && items[currentFocus]) {
+                            e.preventDefault();
+                            items[currentFocus].click();
+                        }
+                    } else if (e.key === 'Escape') {
+                        dropdown.style.display = 'none';
+                    }
+                });
+                
+                function setActive(items) {
+                    items.forEach(item => item.classList.remove('autocomplete-active'));
+                    if (currentFocus >= 0 && currentFocus < items.length) {
+                        items[currentFocus].classList.add('autocomplete-active');
+                    }
+                }
+                
+                document.addEventListener('click', function(e) {
+                    if (!wrapper.contains(e.target)) {
+                        dropdown.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // Initialize autocomplete after DOM loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initCityAutocomplete);
+        } else {
+            initCityAutocomplete();
+        }
+
+        // Scroll-reveal animation
+        function initScrollReveal() {
+            const revealTargets = document.querySelectorAll(
+                '.service-card, .deal-card, .feature-card, .destination-tag, ' +
+                '.stat-card, .result-card, .hotel-card, .booking-card, ' +
+                '.comparison-card, .mini-result-card, .section-title, ' +
+                '.quick-book-card, .detail-card, .auth-card'
+            );
+            
+            revealTargets.forEach(el => {
+                if (!el.classList.contains('reveal')) {
+                    el.classList.add('reveal');
+                }
+            });
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initScrollReveal);
+        } else {
+            initScrollReveal();
+        }
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

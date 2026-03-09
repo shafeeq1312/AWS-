@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}TravelGo - Book Flights, Hotels, Trains & Buses{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Your Journey Begins Here</h1>
+        <p>Book flights, hotels, trains, and buses all in one place.<br>Compare prices and save big on every trip!</p>
+        
+        <!-- Search Form -->
+        <form class="hero-search" action="{{ url_for('search') }}" method="GET">
+            <div class="search-inputs">
+                <div class="input-group">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <input type="text" name="source" placeholder="From (City)" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-map-marker"></i>
+                    <input type="text" name="destination" placeholder="To (City)" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-search"></i> Search All
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="services">
+    <div class="container">
+        <h2 class="section-title">Our Services</h2>
+        <p class="section-subtitle">Everything you need for a perfect trip, all in one place</p>
+        <div class="services-grid">
+            <a href="{{ url_for('flights.flights') }}" class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-plane"></i>
+                </div>
+                <h3>Flights</h3>
+                <p>Search and book domestic & international flights at best prices</p>
+            </a>
+            
+            <a href="{{ url_for('hotels.hotels') }}" class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-hotel"></i>
+                </div>
+                <h3>Hotels</h3>
+                <p>Find perfect accommodations from budget to luxury stays</p>
+            </a>
+            
+            <a href="{{ url_for('trains.trains') }}" class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-train"></i>
+                </div>
+                <h3>Trains</h3>
+                <p>Book train tickets for comfortable rail journeys</p>
+            </a>
+        <a href="{{ url_for('buses.buses') }}" class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-bus"></i>
+                </div>
+                <h3>Buses</h3>
+                <p>Reserve bus seats for intercity and long-distance travel</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Deals Section -->
+{% if deals %}
+<section class="deals">
+    <div class="container">
+        <h2 class="section-title">Best Deals For You</h2>
+        <p class="section-subtitle">Grab exclusive discounts on flights, hotels, trains & buses</p>
+        <div class="deals-grid">
+            {% for deal in deals %}
+            <div class="deal-card">
+                <div class="deal-image">
+                    {% set hotel_imgs = [
+                        'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&h=250&fit=crop',
+                        'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=400&h=250&fit=crop',
+                        'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=400&h=250&fit=crop',
+                        'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=400&h=250&fit=crop',
+                        'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=400&h=250&fit=crop'
+                    ] %}
+                    {% set flight_imgs = [
+                        'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&h=250&fit=crop',
+                        'https://images.unsplash.com/photo-1569629743817-70d8db6c323b?w=400&h=250&fit=crop',
+                        'https://images.unsplash.com/photo-1464037866556-6812c9d1c72e?w=400&h=250&fit=crop'
+                    ] %}
+                    {% set train_imgs = [
+                        'https://images.unsplash.com/photo-1474487548417-781cb71495f3?w=400&h=250&fit=crop',
+                        'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&h=250&fit=crop',
+                        'https://images.unsplash.com/photo-1532105956626-9569c03602f6?w=400&h=250&fit=crop'
+                    ] %}
+                    {% set bus_imgs = [
+                        'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=400&h=250&fit=crop',
+                        'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=400&h=250&fit=crop',
+                        'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=250&fit=crop'
+                    ] %}
+                    {% if deal.type == 'hotel' %}
+                    <img src="{{ hotel_imgs[loop.index0 % hotel_imgs|length] }}" alt="{{ deal.title }}" loading="lazy">
+                    {% elif deal.type == 'flight' %}
+                    <img src="{{ flight_imgs[loop.index0 % flight_imgs|length] }}" alt="{{ deal.title }}" loading="lazy">
+                    {% elif deal.type == 'train' %}
+                    <img src="{{ train_imgs[loop.index0 % train_imgs|length] }}" alt="{{ deal.title }}" loading="lazy">
+                    {% elif deal.type == 'bus' %}
+                    <img src="{{ bus_imgs[loop.index0 % bus_imgs|length] }}" alt="{{ deal.title }}" loading="lazy">
+                    {% endif %}
+                    <div class="deal-badge">{{ deal.type|upper }}</div>
+                </div>
+                <div class="deal-content">
+                    <h3>{{ deal.title }}</h3>
+                    <p>{{ deal.subtitle }}</p>
+                    <div class="deal-price">
+                        <span class="price">₹{{ "{:,.0f}".format(deal.price) }}</span>
+                        <span class="unit">
+                            {% if deal.type == 'hotel' %}per night{% else %}per person{% endif %}
+                        </span>
+                    </div>
+                    {% if deal.type == 'flight' %}
+                    <a href="{{ url_for('flights.book_flight', flight_id=deal.id) }}" class="btn btn-outline">
+                        Book Now
+                    </a>
+                    {% elif deal.type == 'train' %}
+                    <a href="{{ url_for('trains.book_train', train_id=deal.id) }}" class="btn btn-outline">
+                        Book Now
+                    </a>
+                    {% elif deal.type == 'bus' %}
+                    <a href="{{ url_for('buses.book_bus', bus_id=deal.id) }}" class="btn btn-outline">
+                        Book Now
+                    </a>
+                    {% elif deal.type == 'hotel' %}
+                    <a href="{{ url_for('hotels.book_hotel', hotel_id=deal.id) }}" class="btn btn-outline">
+                        Book Now
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features Section -->
+<section class="features">
+    <div class="container">
+        <h2 class="section-title">Why Choose TravelGo?</h2>
+        <p class="section-subtitle">Smart features that make your travel planning effortless</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-search-dollar"></i>
+                <h3>Compare Prices</h3>
+                <p>Compare prices across multiple travel options and find the best deals</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-clock"></i>
+                <h3>Save Time</h3>
+                <p>Book all your travel needs in one place - no more switching between sites</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-history"></i>
+                <h3>Booking History</h3>
+                <p>Access all your bookings in one centralized dashboard</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-bell"></i>
+                <h3>Instant Notifications</h3>
+                <p>Get real-time booking confirmations and travel updates</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Secure Booking</h3>
+                <p>Your data and transactions are protected with enterprise security</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-headset"></i>
+                <h3>24/7 Support</h3>
+                <p>Get help anytime with our dedicated customer support team</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Destinations -->
+{% if destinations %}
+<section class="destinations">
+    <div class="container">
+        <h2 class="section-title">Popular Destinations</h2>
+        <div class="destinations-list">
+            {% for dest in destinations %}
+            <a href="{{ url_for('search', destination=dest) }}" class="destination-tag">
+                <i class="fas fa-map-marker-alt"></i> {{ dest }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="cta">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Start Your Journey?</h2>
+            <p>Join thousands of travelers who trust TravelGo for their booking needs</p>
+            {% if not logged_in %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus"></i> Create Free Account
+            </a>
+            {% else %}
+            <a href="{{ url_for('search') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-search"></i> Search Now
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

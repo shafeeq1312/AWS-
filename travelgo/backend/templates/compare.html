@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Compare Prices - TravelGo{% endblock %}
+
+{% block content %}
+<section class="compare-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-balance-scale"></i> Compare Prices</h1>
+            <p>Find the best deal for your journey</p>
+        </div>
+
+        <!-- Compare Form -->
+        <div class="search-card">
+            <form class="search-form" method="GET" action="{{ url_for('compare') }}">
+                <div class="search-grid" style="max-width: 700px; margin: 0 auto;">
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> From</label>
+                        <input type="text" name="source" value="{{ source }}" placeholder="Departure City" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker"></i> To</label>
+                        <input type="text" name="destination" value="{{ destination }}" placeholder="Destination City" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-search"></i> Compare
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if comparison %}
+        <!-- Comparison Results -->
+        <div class="comparison-section">
+            <h2 class="section-title">Results for {{ source }} to {{ destination }}</h2>
+            
+            <div class="comparison-grid">
+                {% for item in comparison %}
+                <div class="comparison-card {{ 'best-deal' if loop.first }}">
+                    {% if loop.first %}
+                    <div class="best-deal-badge">
+                        <i class="fas fa-trophy"></i> Best Price
+                    </div>
+                    {% endif %}
+                    <div class="comparison-icon">
+                        <i class="fas fa-{{ 'plane' if item.type == 'Flight' else 'train' if item.type == 'Train' else 'bus' }}"></i>
+                    </div>
+                    <div class="comparison-type">{{ item.type }}</div>
+                    <div class="comparison-name">{{ item.name }}</div>
+                    <div class="comparison-details">{{ item.details }}</div>
+                    <div class="comparison-time">
+                        <i class="fas fa-clock"></i> {{ item.departure }}
+                    </div>
+                    <div class="comparison-price">₹{{ "{:,.0f}".format(item.price) }}</div>
+                    <a href="{{ url_for(item.type.lower() + 's.book_' + item.type.lower(), **{item.type.lower() + '_id': item.id}) }}" class="btn btn-primary">
+                        Book Now
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% elif source and destination %}
+        <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <h3>No routes found</h3>
+            <p>No travel options available for {{ source }} to {{ destination }}</p>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-balance-scale"></i>
+            <h3>Compare Travel Options</h3>
+            <p>Enter your source and destination to compare prices across flights, trains, and buses</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

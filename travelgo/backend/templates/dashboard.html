@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - TravelGo{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <div class="container">
+        <!-- Welcome Header -->
+        <div class="dashboard-header">
+            <div class="welcome-text">
+                <h1>Welcome, {{ current_user.name }}! 👋</h1>
+                <p>Manage your bookings and explore new travel options</p>
+            </div>
+            <div class="quick-actions">
+                <a href="{{ url_for('search') }}" class="btn btn-primary">
+                    <i class="fas fa-search"></i> New Search
+                </a>
+                <a href="{{ url_for('bookings.booking_history') }}" class="btn btn-outline">
+                    <i class="fas fa-list"></i> All Bookings
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            {% set total_bookings = stats|sum(attribute='count') if stats else 0 %}
+            {% set total_spent = stats|sum(attribute='total_spent') if stats else 0 %}
+            
+            <div class="stat-card">
+                <div class="stat-icon bg-blue">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ total_bookings }}</h3>
+                    <p>Total Bookings</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon bg-green">
+                    <i class="fas fa-rupee-sign"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>₹{{ "{:,.0f}".format(total_spent) }}</h3>
+                    <p>Total Spent</p>
+                </div>
+            </div>
+            
+            {% for stat in stats %}
+            <div class="stat-card">
+                <div class="stat-icon bg-{{ loop.cycle('purple', 'orange', 'pink', 'teal') }}">
+                    <i class="fas fa-{{ 'plane' if stat._id == 'flight' else 'hotel' if stat._id == 'hotel' else 'train' if stat._id == 'train' else 'bus' }}"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ stat.count }}</h3>
+                    <p>{{ stat._id|capitalize }} Bookings</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Quick Book Section -->
+        <div class="quick-book-section">
+            <h2 class="section-title">Quick Book</h2>
+            <div class="quick-book-grid">
+                <a href="{{ url_for('flights.flights') }}" class="quick-book-card">
+                    <i class="fas fa-plane"></i>
+                    <span>Book Flight</span>
+                </a>
+                <a href="{{ url_for('hotels.hotels') }}" class="quick-book-card">
+                    <i class="fas fa-hotel"></i>
+                    <span>Book Hotel</span>
+                </a>
+                <a href="{{ url_for('trains.trains') }}" class="quick-book-card">
+                    <i class="fas fa-train"></i>
+                    <span>Book Train</span>
+                </a>
+                <a href="{{ url_for('buses.buses') }}" class="quick-book-card">
+                    <i class="fas fa-bus"></i>
+                    <span>Book Bus</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="recent-bookings">
+            <div class="section-header">
+                <h2 class="section-title">Recent Bookings</h2>
+                <a href="{{ url_for('bookings.booking_history') }}" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+            
+            {% if bookings %}
+            <div class="bookings-table-container">
+                <table class="bookings-table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Type</th>
+                            <th>Details</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('bookings.booking_details', booking_id=booking.booking_id) }}">
+                                    {{ booking.booking_id }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="type-badge type-{{ booking.type }}">
+                                    <i class="fas fa-{{ 'plane' if booking.type == 'flight' else 'hotel' if booking.type == 'hotel' else 'train' if booking.type == 'train' else 'bus' }}"></i>
+                                    {{ booking.type|capitalize }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if booking.additional_info %}
+                                    {% if booking.type == 'flight' %}
+                                        {{ booking.additional_info.get('airline', '') }} - {{ booking.additional_info.get('source', '') }} → {{ booking.additional_info.get('destination', '') }}
+                                    {% elif booking.type == 'hotel' %}
+                                        {{ booking.additional_info.get('hotel_name', '') }} - {{ booking.additional_info.get('city', '') }}
+                                    {% elif booking.type == 'train' %}
+                                        {{ booking.additional_info.get('train_name', '') }} - {{ booking.additional_info.get('source', '') }} → {{ booking.additional_info.get('destination', '') }}
+                                    {% elif booking.type == 'bus' %}
+                                        {{ booking.additional_info.get('operator', '') }} - {{ booking.additional_info.get('source', '') }} → {{ booking.additional_info.get('destination', '') }}
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                            <td class="amount">₹{{ "{:,.0f}".format(booking.total_price) }}</td>
+                            <td>
+                                <span class="status-badge status-{{ booking.status }}">
+                                    {{ booking.status|capitalize }}
+                                </span>
+                            </td>
+                            <td>{{ booking.booking_date.strftime('%b %d, %Y') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-ticket-alt"></i>
+                <h3>No bookings yet</h3>
+                <p>Start exploring and make your first booking!</p>
+                <a href="{{ url_for('search') }}" class="btn btn-primary">Search Now</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

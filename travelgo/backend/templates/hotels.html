@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Hotels - TravelGo{% endblock %}
+
+{% block content %}
+<section class="listing-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-hotel"></i> Search Hotels</h1>
+            <p>Find perfect accommodations for your stay</p>
+        </div>
+
+        <!-- Search Form -->
+        <div class="search-card">
+            <form class="search-form" method="GET" action="{{ url_for('hotels.hotels') }}">
+                <div class="search-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-city"></i> City</label>
+                        <input type="text" name="city" value="{{ city }}" placeholder="Enter city name">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Check-in Date</label>
+                        <input type="date" name="check_in_date" value="{{ check_in_date or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-check"></i> Check-out Date</label>
+                        <input type="date" name="check_out_date" value="{{ check_out_date or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-rupee-sign"></i> Min Price/Night</label>
+                        <input type="number" name="min_price" value="{{ min_price or '' }}" placeholder="Min">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-rupee-sign"></i> Max Price/Night</label>
+                        <input type="number" name="max_price" value="{{ max_price or '' }}" placeholder="Max">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-star"></i> Min Rating</label>
+                        <select name="min_rating">
+                            <option value="">Any Rating</option>
+                            <option value="3" {{ 'selected' if min_rating == 3 }}>3+ Stars</option>
+                            <option value="4" {{ 'selected' if min_rating == 4 }}>4+ Stars</option>
+                            <option value="4.5" {{ 'selected' if min_rating == 4.5 }}>4.5+ Stars</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-sort"></i> Sort By</label>
+                        <select name="sort_by">
+                            <option value="price_per_night" {{ 'selected' if sort_by == 'price_per_night' }}>Price: Low to High</option>
+                            <option value="rating" {{ 'selected' if sort_by == 'rating' }}>Rating</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section">
+            <div class="results-header">
+                <h2>{{ hotels|length }} Hotels Found</h2>
+            </div>
+
+            {% if hotels %}
+            {% set hotel_images = [
+                'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&h=300&fit=crop',
+                'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=400&h=300&fit=crop',
+                'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=400&h=300&fit=crop',
+                'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=400&h=300&fit=crop',
+                'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=400&h=300&fit=crop',
+                'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=400&h=300&fit=crop',
+                'https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=400&h=300&fit=crop',
+                'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=400&h=300&fit=crop',
+                'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=400&h=300&fit=crop',
+                'https://images.unsplash.com/photo-1529290130-4ca3753253ae?w=400&h=300&fit=crop'
+            ] %}
+            <div class="results-grid">
+                {% for hotel in hotels %}
+                <div class="hotel-card">
+                    <div class="hotel-image">
+                        <img src="{{ hotel_images[(loop.index0) % hotel_images|length] }}" 
+                             alt="{{ hotel.hotel_name or hotel.name }}" 
+                             loading="lazy">
+                        <div class="hotel-rating">
+                            <i class="fas fa-star"></i> {{ hotel.rating }}
+                        </div>
+                    </div>
+                    <div class="hotel-content">
+                        <h3>{{ hotel.hotel_name or hotel.name }}</h3>
+                        <p class="location"><i class="fas fa-map-marker-alt"></i> {{ hotel.city }}</p>
+                        <p class="address">{{ hotel.address }}</p>
+                        
+                        {% if hotel.amenities %}
+                        <div class="amenities">
+                            {% for amenity in hotel.amenities[:4] %}
+                            <span class="amenity-tag">{{ amenity }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="hotel-footer">
+                            <div class="price">
+                                <span class="amount">₹{{ "{:,.0f}".format(hotel.price_per_night) }}</span>
+                                <span class="unit">per night</span>
+                            </div>
+                            <a href="{{ url_for('hotels.book_hotel', hotel_id=hotel._id) }}" class="btn btn-primary">
+                                Book Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-hotel"></i>
+                <h3>No hotels found</h3>
+                <p>Try adjusting your search criteria</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Booking History - TravelGo{% endblock %}
+
+{% block content %}
+<section class="booking-history-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-history"></i> Booking History</h1>
+            <p>View and manage all your bookings</p>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <a href="{{ url_for('bookings.booking_history') }}" 
+               class="filter-tab {{ 'active' if not selected_type }}">
+                <i class="fas fa-list"></i> All
+            </a>
+            <a href="{{ url_for('bookings.booking_history', type='flight') }}" 
+               class="filter-tab {{ 'active' if selected_type == 'flight' }}">
+                <i class="fas fa-plane"></i> Flights
+            </a>
+            <a href="{{ url_for('bookings.booking_history', type='hotel') }}" 
+               class="filter-tab {{ 'active' if selected_type == 'hotel' }}">
+                <i class="fas fa-hotel"></i> Hotels
+            </a>
+            <a href="{{ url_for('bookings.booking_history', type='train') }}" 
+               class="filter-tab {{ 'active' if selected_type == 'train' }}">
+                <i class="fas fa-train"></i> Trains
+            </a>
+            <a href="{{ url_for('bookings.booking_history', type='bus') }}" 
+               class="filter-tab {{ 'active' if selected_type == 'bus' }}">
+                <i class="fas fa-bus"></i> Buses
+            </a>
+        </div>
+
+        <!-- Stats Summary -->
+        {% if stats %}
+        <div class="booking-stats">
+            {% for stat in stats %}
+            <div class="stat-mini">
+                <i class="fas fa-{{ 'plane' if stat._id == 'flight' else 'hotel' if stat._id == 'hotel' else 'train' if stat._id == 'train' else 'bus' }}"></i>
+                <span>{{ stat.count }} {{ stat._id|capitalize }}s</span>
+                <span class="stat-amount">₹{{ "{:,.0f}".format(stat.total_spent) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Bookings List -->
+        {% if bookings %}
+        <div class="bookings-list">
+            {% for booking in bookings %}
+            <div class="booking-card {{ 'cancelled' if booking.status == 'cancelled' }}">
+                <div class="booking-header">
+                    <div class="booking-type">
+                        <span class="type-icon type-{{ booking.type }}">
+                            <i class="fas fa-{{ 'plane' if booking.type == 'flight' else 'hotel' if booking.type == 'hotel' else 'train' if booking.type == 'train' else 'bus' }}"></i>
+                        </span>
+                        <div class="booking-id-info">
+                            <span class="booking-id">{{ booking.booking_id }}</span>
+                            <span class="booking-type-text">{{ booking.type|capitalize }} Booking</span>
+                        </div>
+                    </div>
+                    <div class="booking-status">
+                        <span class="status-badge status-{{ booking.status }}">
+                            {% if booking.status == 'confirmed' %}
+                                <i class="fas fa-check-circle"></i>
+                            {% elif booking.status == 'cancelled' %}
+                                <i class="fas fa-times-circle"></i>
+                            {% else %}
+                                <i class="fas fa-clock"></i>
+                            {% endif %}
+                            {{ booking.status|capitalize }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="booking-body">
+                    <div class="booking-details">
+                        {% if booking.additional_info %}
+                            {% if booking.type == 'flight' %}
+                            <div class="detail-row">
+                                <span class="label">Airline:</span>
+                                <span class="value">{{ booking.additional_info.get('airline', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Route:</span>
+                                <span class="value">{{ booking.additional_info.get('source', '') }} → {{ booking.additional_info.get('destination', '') }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Departure:</span>
+                                <span class="value">{{ booking.additional_info.get('departure_time', 'N/A') }}</span>
+                            </div>
+                            {% elif booking.type == 'hotel' %}
+                            <div class="detail-row">
+                                <span class="label">Hotel:</span>
+                                <span class="value">{{ booking.additional_info.get('hotel_name', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">City:</span>
+                                <span class="value">{{ booking.additional_info.get('city', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Check-in:</span>
+                                <span class="value">{{ booking.additional_info.get('check_in', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Check-out:</span>
+                                <span class="value">{{ booking.additional_info.get('check_out', 'N/A') }}</span>
+                            </div>
+                            {% elif booking.type == 'train' %}
+                            <div class="detail-row">
+                                <span class="label">Train:</span>
+                                <span class="value">{{ booking.additional_info.get('train_name', 'N/A') }} ({{ booking.additional_info.get('train_number', '') }})</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Route:</span>
+                                <span class="value">{{ booking.additional_info.get('source', '') }} → {{ booking.additional_info.get('destination', '') }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Departure:</span>
+                                <span class="value">{{ booking.additional_info.get('departure_time', 'N/A') }}</span>
+                            </div>
+                            {% elif booking.type == 'bus' %}
+                            <div class="detail-row">
+                                <span class="label">Operator:</span>
+                                <span class="value">{{ booking.additional_info.get('operator', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Type:</span>
+                                <span class="value">{{ booking.additional_info.get('bus_type', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Route:</span>
+                                <span class="value">{{ booking.additional_info.get('source', '') }} → {{ booking.additional_info.get('destination', '') }}</span>
+                            </div>
+                            {% endif %}
+                        {% endif %}
+                        
+                        <div class="detail-row">
+                            <span class="label">{{ 'Rooms' if booking.type == 'hotel' else 'Passengers' }}:</span>
+                            <span class="value">{{ booking.passengers }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="booking-summary">
+                        <div class="booking-date">
+                            <i class="fas fa-calendar"></i>
+                            Booked on {{ booking.booking_date.strftime('%B %d, %Y') }}
+                        </div>
+                        <div class="booking-price">
+                            <span class="label">Total Amount</span>
+                            <span class="amount">₹{{ "{:,.0f}".format(booking.total_price) }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="booking-footer">
+                    <a href="{{ url_for('bookings.booking_details', booking_id=booking.booking_id) }}" class="btn btn-outline btn-sm">
+                        <i class="fas fa-eye"></i> View Details
+                    </a>
+                    {% if booking.has_invoice or booking.status == 'confirmed' %}
+                    <a href="{{ url_for('bookings.download_invoice', booking_id=booking.booking_id) }}" class="btn btn-success btn-sm">
+                        <i class="fas fa-download"></i> Invoice
+                    </a>
+                    {% endif %}
+                    {% if booking.status == 'confirmed' %}
+                    <form action="{{ url_for('bookings.cancel_booking', booking_id=booking.booking_id) }}" method="POST" class="cancel-form" onsubmit="return confirm('Are you sure you want to cancel this booking? A refund will be initiated.');">
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </form>
+                    {% elif booking.status == 'cancelled' %}
+                    <span class="refund-badge refund-{{ booking.refund_status or 'initiated' }}">
+                        <i class="fas fa-money-bill-wave"></i>
+                        Refund: {{ (booking.refund_status or 'initiated')|capitalize }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-ticket-alt"></i>
+            <h3>No bookings found</h3>
+            <p>{% if selected_type %}No {{ selected_type }} bookings yet.{% else %}You haven't made any bookings yet.{% endif %}</p>
+            <a href="{{ url_for('search') }}" class="btn btn-primary">Start Booking</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

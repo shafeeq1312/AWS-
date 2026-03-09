@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Buses - TravelGo{% endblock %}
+
+{% block content %}
+<section class="listing-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-bus"></i> Search Buses</h1>
+            <p>Book comfortable bus journeys at affordable prices</p>
+        </div>
+
+        <!-- Search Form -->
+        <div class="search-card">
+            <form class="search-form" method="GET" action="{{ url_for('buses.buses') }}">
+                <div class="search-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> From</label>
+                        <input type="text" name="source" value="{{ source }}" placeholder="Departure City">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker"></i> To</label>
+                        <input type="text" name="destination" value="{{ destination }}" placeholder="Arrival City">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Departure Date</label>
+                        <input type="date" name="departure_date" value="{{ departure_date or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-bus"></i> Bus Type</label>
+                        <select name="bus_type">
+                            <option value="">All Types</option>
+                            <option value="AC Sleeper" {{ 'selected' if bus_type == 'AC Sleeper' }}>AC Sleeper</option>
+                            <option value="AC Semi-Sleeper" {{ 'selected' if bus_type == 'AC Semi-Sleeper' }}>AC Semi-Sleeper</option>
+                            <option value="Non-AC Sleeper" {{ 'selected' if bus_type == 'Non-AC Sleeper' }}>Non-AC Sleeper</option>
+                            <option value="AC Seater" {{ 'selected' if bus_type == 'AC Seater' }}>AC Seater</option>
+                            <option value="Volvo AC" {{ 'selected' if bus_type == 'Volvo AC' }}>Volvo AC</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-rupee-sign"></i> Min Price</label>
+                        <input type="number" name="min_price" value="{{ min_price or '' }}" placeholder="Min">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-rupee-sign"></i> Max Price</label>
+                        <input type="number" name="max_price" value="{{ max_price or '' }}" placeholder="Max">
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section">
+            <div class="results-header">
+                <h2>{{ buses|length }} Buses Found</h2>
+            </div>
+
+            {% if buses %}
+            <div class="results-list">
+                {% for bus in buses %}
+                <div class="result-card bus-card">
+                    <div class="card-left">
+                        <div class="bus-logo">
+                            <i class="fas fa-bus"></i>
+                        </div>
+                        <div class="bus-info">
+                            <h3>{{ bus.provider_name or bus.operator }}</h3>
+                            <span class="bus-type-badge">{{ bus.bus_type }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-middle">
+                        <div class="route-info">
+                            <div class="route-point">
+                                <span class="time">{{ bus.departure_time }}</span>
+                                <span class="city">{{ bus.source }}</span>
+                            </div>
+                            <div class="route-line bus-line">
+                                <i class="fas fa-bus"></i>
+                            </div>
+                            <div class="route-point">
+                                <span class="time">{{ bus.arrival_time or 'N/A' }}</span>
+                                <span class="city">{{ bus.destination }}</span>
+                            </div>
+                        </div>
+                        <div class="bus-details">
+                            <span><i class="fas fa-chair"></i> {{ bus.available_seats }} seats left</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-right">
+                        <div class="price">
+                            <span class="amount">₹{{ "{:,.0f}".format(bus.price) }}</span>
+                            <span class="unit">per person</span>
+                        </div>
+                        <a href="{{ url_for('buses.book_bus', bus_id=bus._id) }}" class="btn btn-primary">
+                            Book Now
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-bus"></i>
+                <h3>No buses found</h3>
+                <p>Try adjusting your search criteria</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

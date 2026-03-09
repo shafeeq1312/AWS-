@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Book Flight - TravelGo{% endblock %}
+
+{% block content %}
+<section class="booking-page">
+    <div class="container">
+        <div class="booking-container">
+            <!-- Flight Info Card -->
+            <div class="info-card">
+                <div class="info-header">
+                    <i class="fas fa-plane"></i>
+                    <h2>Flight Details</h2>
+                </div>
+                <div class="info-body">
+                    <div class="info-row highlight">
+                        <span class="airline-name">{{ flight.provider_name or flight.airline }}</span>
+                    </div>
+                    <div class="route-display">
+                        <div class="route-from">
+                            <span class="time">{{ flight.departure_time }}</span>
+                            <span class="city">{{ flight.source }}</span>
+                        </div>
+                        <div class="route-arrow">
+                            <i class="fas fa-plane"></i>
+                            <span class="line"></span>
+                        </div>
+                        <div class="route-to">
+                            <span class="time">{{ flight.arrival_time or 'N/A' }}</span>
+                            <span class="city">{{ flight.destination }}</span>
+                        </div>
+                    </div>
+                    <div class="info-details">
+                        <div class="detail">
+                            <i class="fas fa-chair"></i>
+                            <span>{{ flight.available_seats }} seats available</span>
+                        </div>
+                    </div>
+                    <div class="info-price">
+                        <span class="label">Price per person</span>
+                        <span class="price">₹{{ "{:,.0f}".format(flight.price) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Form -->
+            <div class="booking-form-card">
+                <div class="form-header">
+                    <h2><i class="fas fa-ticket-alt"></i> Book Your Flight</h2>
+                </div>
+                <form class="booking-form" id="bookingForm">
+                    <div class="form-group">
+                        <label for="passengers">
+                            <i class="fas fa-users"></i> Number of Passengers
+                        </label>
+                        <select id="passengers" name="passengers" required onchange="updateTotal()">
+                            {% for i in range(1, min((flight.available_seats or 10) + 1, 10)) %}
+                            <option value="{{ i }}">{{ i }} Passenger{{ 's' if i > 1 }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group booking-type-selection">
+                        <label><i class="fas fa-chair"></i> Seat Selection</label>
+                        <div class="booking-options">
+                            <label class="booking-option">
+                                <input type="radio" name="booking_mode" value="seat_select" checked>
+                                <span class="option-content">
+                                    <i class="fas fa-hand-pointer"></i>
+                                    <span class="option-title">Choose My Seat</span>
+                                    <span class="option-desc">Select your preferred seat(s) on the seat map</span>
+                                </span>
+                            </label>
+                            <label class="booking-option">
+                                <input type="radio" name="booking_mode" value="auto_assign">
+                                <span class="option-content">
+                                    <i class="fas fa-random"></i>
+                                    <span class="option-title">Auto-Assign</span>
+                                    <span class="option-desc">Let us assign the best available seat(s)</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="price-summary">
+                        <div class="summary-row">
+                            <span>Base Price</span>
+                            <span id="basePrice">₹{{ "{:,.0f}".format(flight.price) }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Passengers</span>
+                            <span id="passengerCount">1</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total Amount</span>
+                            <span id="totalPrice">₹{{ "{:,.0f}".format(flight.price) }}</span>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        <i class="fas fa-check"></i> <span id="submitBtnText">Choose Seat & Book</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% block scripts %}
+<script>
+    const basePrice = {{ flight.price }};
+    const flightId = '{{ flight._id }}';
+    
+    function updateTotal() {
+        const passengers = document.getElementById('passengers').value;
+        const total = basePrice * passengers;
+        document.getElementById('passengerCount').textContent = passengers;
+        document.getElementById('totalPrice').textContent = '₹' + total.toLocaleString('en-IN');
+    }
+
+    // Update button text based on booking mode
+    document.querySelectorAll('input[name="booking_mode"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const btnText = document.getElementById('submitBtnText');
+            if (this.value === 'seat_select') {
+                btnText.textContent = 'Choose Seat & Book';
+            } else {
+                btnText.textContent = 'Confirm Booking';
+            }
+        });
+    });
+
+    // Handle form submission
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const bookingMode = document.querySelector('input[name="booking_mode"]:checked').value;
+        const passengers = document.getElementById('passengers').value;
+        
+        if (bookingMode === 'seat_select') {
+            // Redirect to seat selection
+            window.location.href = `/select-seat/flight/${flightId}?passengers=${passengers}`;
+        } else {
+            // Redirect to payment page
+            window.location.href = `/payment/flight/${flightId}?passengers=${passengers}`;
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

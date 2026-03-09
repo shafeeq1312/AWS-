@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Trains - TravelGo{% endblock %}
+
+{% block content %}
+<section class="listing-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-train"></i> Search Trains</h1>
+            <p>Book comfortable train journeys across the country</p>
+        </div>
+
+        <!-- Search Form -->
+        <div class="search-card">
+            <form class="search-form" method="GET" action="{{ url_for('trains.trains') }}">
+                <div class="search-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> From</label>
+                        <input type="text" name="source" value="{{ source }}" placeholder="Departure Station">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker"></i> To</label>
+                        <input type="text" name="destination" value="{{ destination }}" placeholder="Arrival Station">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Departure Date</label>
+                        <input type="date" name="departure_date" value="{{ departure_date or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-rupee-sign"></i> Min Price</label>
+                        <input type="number" name="min_price" value="{{ min_price or '' }}" placeholder="Min">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-rupee-sign"></i> Max Price</label>
+                        <input type="number" name="max_price" value="{{ max_price or '' }}" placeholder="Max">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-sort"></i> Sort By</label>
+                        <select name="sort_by">
+                            <option value="price" {{ 'selected' if sort_by == 'price' }}>Price: Low to High</option>
+                            <option value="departure_time" {{ 'selected' if sort_by == 'departure_time' }}>Departure Time</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section">
+            <div class="results-header">
+                <h2>{{ trains|length }} Trains Found</h2>
+            </div>
+
+            {% if trains %}
+            <div class="results-list">
+                {% for train in trains %}
+                <div class="result-card train-card">
+                    <div class="card-left">
+                        <div class="train-logo">
+                            <i class="fas fa-train"></i>
+                        </div>
+                        <div class="train-info">
+                            <h3>{{ train.provider_name or train.train_name }}</h3>
+                            <span class="train-number">#{{ train.train_number }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-middle">
+                        <div class="route-info">
+                            <div class="route-point">
+                                <span class="time">{{ train.departure_time }}</span>
+                                <span class="city">{{ train.source }}</span>
+                            </div>
+                            <div class="route-line train-line">
+                                <i class="fas fa-train"></i>
+                            </div>
+                            <div class="route-point">
+                                <span class="time">{{ train.arrival_time or 'N/A' }}</span>
+                                <span class="city">{{ train.destination }}</span>
+                            </div>
+                        </div>
+                        <div class="train-details">
+                            <span><i class="fas fa-chair"></i> {{ train.available_seats }} seats left</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-right">
+                        <div class="price">
+                            <span class="amount">₹{{ "{:,.0f}".format(train.price) }}</span>
+                            <span class="unit">per person</span>
+                        </div>
+                        <a href="{{ url_for('trains.book_train', train_id=train._id) }}" class="btn btn-primary">
+                            Book Now
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-train"></i>
+                <h3>No trains found</h3>
+                <p>Try adjusting your search criteria</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

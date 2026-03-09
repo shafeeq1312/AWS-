@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+
+{% block title %}Search All - TravelGo{% endblock %}
+
+{% block content %}
+<section class="search-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-search"></i> Search All Travel Options</h1>
+            <p>Find flights, hotels, trains, and buses in one search</p>
+        </div>
+
+        <!-- Search Form -->
+        <div class="search-card unified-search">
+            <form class="search-form" method="GET" action="{{ url_for('search') }}">
+                <div class="search-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> From</label>
+                        <input type="text" name="source" value="{{ source }}" placeholder="Departure City" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker"></i> To</label>
+                        <input type="text" name="destination" value="{{ destination }}" placeholder="Destination City" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-rupee-sign"></i> Min Budget</label>
+                        <input type="number" name="min_price" value="{{ min_price or '' }}" placeholder="Min">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-rupee-sign"></i> Max Budget</label>
+                        <input type="number" name="max_price" value="{{ max_price or '' }}" placeholder="Max">
+                    </div>
+                    <div class="form-group form-group-btn">
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">
+                            <i class="fas fa-search"></i> Search All
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if comparison %}
+        <!-- Price Comparison -->
+        <div class="comparison-section">
+            <h2 class="section-title"><i class="fas fa-balance-scale"></i> Price Comparison</h2>
+            <p class="section-subtitle">Compare the cheapest options for {{ source }} to {{ destination }}</p>
+            
+            <div class="comparison-grid">
+                {% for item in comparison %}
+                <div class="comparison-card {{ 'best-deal' if loop.first }}">
+                    {% if loop.first %}
+                    <div class="best-deal-badge">
+                        <i class="fas fa-trophy"></i> Best Price
+                    </div>
+                    {% endif %}
+                    <div class="comparison-icon">
+                        <i class="fas fa-{{ 'plane' if item.type == 'Flight' else 'train' if item.type == 'Train' else 'bus' }}"></i>
+                    </div>
+                    <div class="comparison-type">{{ item.type }}</div>
+                    <div class="comparison-name">{{ item.name }}</div>
+                    <div class="comparison-details">{{ item.details }}</div>
+                    <div class="comparison-time">
+                        <i class="fas fa-clock"></i> {{ item.departure }}
+                    </div>
+                    <div class="comparison-price">₹{{ "{:,.0f}".format(item.price) }}</div>
+                    {% if item.type == 'Flight' %}
+                    <a href="{{ url_for('flights.book_flight', flight_id=item.id) }}" class="btn btn-primary btn-sm">Book Now</a>
+                    {% elif item.type == 'Train' %}
+                    <a href="{{ url_for('trains.book_train', train_id=item.id) }}" class="btn btn-primary btn-sm">Book Now</a>
+                    {% elif item.type == 'Bus' %}
+                    <a href="{{ url_for('buses.book_bus', bus_id=item.id) }}" class="btn btn-primary btn-sm">Book Now</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Google Maps Route Display -->
+        <div class="map-section" id="mapSection">
+            <div class="map-header">
+                <h3><i class="fas fa-map-marked-alt"></i> Route Map</h3>
+                <button class="map-toggle-btn" id="toggleMapBtn">
+                    <i class="fas fa-eye"></i> Show Route
+                </button>
+            </div>
+            <div id="mapContainer" style="display: none;">
+                <div class="map-container">
+                    <div id="routeMap"></div>
+                </div>
+                <div class="route-info-cards" id="routeInfoCards">
+                    <div class="route-info-card">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div class="label">From</div>
+                        <div class="value" id="routeFrom">{{ source }}</div>
+                    </div>
+                    <div class="route-info-card">
+                        <i class="fas fa-map-marker"></i>
+                        <div class="label">To</div>
+                        <div class="value" id="routeTo">{{ destination }}</div>
+                    </div>
+                    <div class="route-info-card">
+                        <i class="fas fa-road"></i>
+                        <div class="label">Distance</div>
+                        <div class="value" id="routeDistance">Calculating...</div>
+                    </div>
+                    <div class="route-info-card">
+                        <i class="fas fa-clock"></i>
+                        <div class="label">Est. Duration</div>
+                        <div class="value" id="routeDuration">Calculating...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="map-placeholder" id="mapPlaceholder">
+                <i class="fas fa-map"></i>
+                <p>Click "Show Route" to view the route on map</p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if results %}
+        <!-- All Results -->
+        <div class="all-results">
+            <!-- Flights Section -->
+            {% if results.flights %}
+            <div class="result-section">
+                <div class="result-section-header">
+                    <h2><i class="fas fa-plane"></i> Flights ({{ results.flights|length }})</h2>
+                    <a href="{{ url_for('flights.flights', source=source, destination=destination) }}" class="view-all">View All</a>
+                </div>
+                <div class="results-scroll">
+                    {% for flight in results.flights[:4] %}
+                    <div class="mini-result-card">
+                        <div class="mini-card-header">
+                            <span class="mini-icon"><i class="fas fa-plane"></i></span>
+                            <span class="mini-title">{{ flight.provider_name or flight.airline }}</span>
+                        </div>
+                        <div class="mini-route">{{ flight.source }} → {{ flight.destination }}</div>
+                        <div class="mini-time"><i class="fas fa-clock"></i> {{ flight.departure_time }}</div>
+                        <div class="mini-price">₹{{ "{:,.0f}".format(flight.price) }}</div>
+                        <a href="{{ url_for('flights.book_flight', flight_id=flight._id) }}" class="btn btn-outline btn-sm">Book</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Trains Section -->
+            {% if results.trains %}
+            <div class="result-section">
+                <div class="result-section-header">
+                    <h2><i class="fas fa-train"></i> Trains ({{ results.trains|length }})</h2>
+                    <a href="{{ url_for('trains.trains', source=source, destination=destination) }}" class="view-all">View All</a>
+                </div>
+                <div class="results-scroll">
+                    {% for train in results.trains[:4] %}
+                    <div class="mini-result-card">
+                        <div class="mini-card-header">
+                            <span class="mini-icon"><i class="fas fa-train"></i></span>
+                            <span class="mini-title">{{ train.provider_name or train.train_name }}</span>
+                        </div>
+                        <div class="mini-route">{{ train.source }} → {{ train.destination }}</div>
+                        <div class="mini-time"><i class="fas fa-clock"></i> {{ train.departure_time }}</div>
+                        <div class="mini-price">₹{{ "{:,.0f}".format(train.price) }}</div>
+                        <a href="{{ url_for('trains.book_train', train_id=train._id) }}" class="btn btn-outline btn-sm">Book</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Buses Section -->
+            {% if results.buses %}
+            <div class="result-section">
+                <div class="result-section-header">
+                    <h2><i class="fas fa-bus"></i> Buses ({{ results.buses|length }})</h2>
+                    <a href="{{ url_for('buses.buses', source=source, destination=destination) }}" class="view-all">View All</a>
+                </div>
+                <div class="results-scroll">
+                    {% for bus in results.buses[:4] %}
+                    <div class="mini-result-card">
+                        <div class="mini-card-header">
+                            <span class="mini-icon"><i class="fas fa-bus"></i></span>
+                            <span class="mini-title">{{ bus.provider_name or bus.operator }}</span>
+                        </div>
+                        <div class="mini-route">{{ bus.source }} → {{ bus.destination }}</div>
+                        <div class="mini-time"><i class="fas fa-clock"></i> {{ bus.departure_time }}</div>
+                        <div class="mini-price">₹{{ "{:,.0f}".format(bus.price) }}</div>
+                        <a href="{{ url_for('buses.book_bus', bus_id=bus._id) }}" class="btn btn-outline btn-sm">Book</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Hotels Section -->
+            {% if results.hotels %}
+            <div class="result-section">
+                <div class="result-section-header">
+                    <h2><i class="fas fa-hotel"></i> Hotels in {{ destination }} ({{ results.hotels|length }})</h2>
+                    <a href="{{ url_for('hotels.hotels', city=destination) }}" class="view-all">View All</a>
+                </div>
+                <div class="results-scroll">
+                    {% for hotel in results.hotels[:4] %}
+                    <div class="mini-result-card hotel-mini">
+                        <div class="mini-card-header">
+                            <span class="mini-icon"><i class="fas fa-hotel"></i></span>
+                            <span class="mini-title">{{ hotel.hotel_name or hotel.name }}</span>
+                        </div>
+                        <div class="mini-route"><i class="fas fa-map-marker-alt"></i> {{ hotel.city }}</div>
+                        <div class="mini-rating"><i class="fas fa-star"></i> {{ hotel.rating }}</div>
+                        <div class="mini-price">₹{{ "{:,.0f}".format(hotel.price_per_night) }}<span>/night</span></div>
+                        <a href="{{ url_for('hotels.book_hotel', hotel_id=hotel._id) }}" class="btn btn-outline btn-sm">Book</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% elif source or destination %}
+        <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <h3>No results found</h3>
+            <p>Try different cities or adjust your filters</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% if comparison %}
+<!-- Google Maps API -->
+<script>
+let map;
+let directionsService;
+let directionsRenderer;
+let mapInitialized = false;
+
+// Toggle map visibility
+document.getElementById('toggleMapBtn')?.addEventListener('click', function() {
+    const mapContainer = document.getElementById('mapContainer');
+    const mapPlaceholder = document.getElementById('mapPlaceholder');
+    const btn = this;
+    
+    if (mapContainer.style.display === 'none') {
+        mapContainer.style.display = 'block';
+        mapPlaceholder.style.display = 'none';
+        btn.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Route';
+        
+        if (!mapInitialized) {
+            initMapWithOpenStreetMap();
+        }
+    } else {
+        mapContainer.style.display = 'none';
+        mapPlaceholder.style.display = 'flex';
+        btn.innerHTML = '<i class="fas fa-eye"></i> Show Route';
+    }
+});
+
+function initMapWithOpenStreetMap() {
+    const source = '{{ source }}';
+    const destination = '{{ destination }}';
+    
+    // Use Leaflet with OpenStreetMap (free, no API key required)
+    // Load Leaflet CSS
+    const leafletCSS = document.createElement('link');
+    leafletCSS.rel = 'stylesheet';
+    leafletCSS.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(leafletCSS);
+    
+    // Load Leaflet JS
+    const leafletJS = document.createElement('script');
+    leafletJS.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    leafletJS.onload = function() {
+        // Load Leaflet Routing Machine
+        const routingCSS = document.createElement('link');
+        routingCSS.rel = 'stylesheet';
+        routingCSS.href = 'https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css';
+        document.head.appendChild(routingCSS);
+        
+        const routingJS = document.createElement('script');
+        routingJS.src = 'https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js';
+        routingJS.onload = function() {
+            initLeafletMap(source, destination);
+        };
+        document.head.appendChild(routingJS);
+    };
+    document.head.appendChild(leafletJS);
+    
+    mapInitialized = true;
+}
+
+async function initLeafletMap(source, destination) {
+    // Geocode cities using Nominatim (OpenStreetMap)
+    const sourceCoords = await geocodeCity(source);
+    const destCoords = await geocodeCity(destination);
+    
+    if (!sourceCoords || !destCoords) {
+        document.getElementById('routeDistance').textContent = 'N/A';
+        document.getElementById('routeDuration').textContent = 'N/A';
+        return;
+    }
+    
+    // Initialize map
+    map = L.map('routeMap').setView([
+        (sourceCoords.lat + destCoords.lat) / 2,
+        (sourceCoords.lng + destCoords.lng) / 2
+    ], 6);
+    
+    // Add OpenStreetMap tile layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    // Add markers
+    const sourceMarker = L.marker([sourceCoords.lat, sourceCoords.lng]).addTo(map)
+        .bindPopup(`<b>Start:</b> ${source}`);
+    const destMarker = L.marker([destCoords.lat, destCoords.lng]).addTo(map)
+        .bindPopup(`<b>End:</b> ${destination}`);
+    
+    // Add routing
+    const routingControl = L.Routing.control({
+        waypoints: [
+            L.latLng(sourceCoords.lat, sourceCoords.lng),
+            L.latLng(destCoords.lat, destCoords.lng)
+        ],
+        routeWhileDragging: false,
+        showAlternatives: false,
+        createMarker: function() { return null; }, // Don't create default markers
+        lineOptions: {
+            styles: [{ color: '#6366f1', opacity: 0.8, weight: 5 }]
+        }
+    }).addTo(map);
+    
+    // Hide the routing control instructions panel
+    routingControl.on('routesfound', function(e) {
+        const routes = e.routes;
+        const summary = routes[0].summary;
+        
+        // Update distance and duration
+        const distanceKm = (summary.totalDistance / 1000).toFixed(1);
+        const durationMins = Math.round(summary.totalTime / 60);
+        const hours = Math.floor(durationMins / 60);
+        const mins = durationMins % 60;
+        
+        document.getElementById('routeDistance').textContent = `${distanceKm} km`;
+        document.getElementById('routeDuration').textContent = hours > 0 
+            ? `${hours}h ${mins}m` 
+            : `${mins} min`;
+        
+        // Fit bounds
+        const bounds = L.latLngBounds([
+            [sourceCoords.lat, sourceCoords.lng],
+            [destCoords.lat, destCoords.lng]
+        ]);
+        map.fitBounds(bounds, { padding: [50, 50] });
+    });
+    
+    // Hide the default routing panel
+    const container = document.querySelector('.leaflet-routing-container');
+    if (container) {
+        container.style.display = 'none';
+    }
+}
+
+async function geocodeCity(cityName) {
+    try {
+        const response = await fetch(
+            `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cityName + ', India')}`
+        );
+        const data = await response.json();
+        if (data && data.length > 0) {
+            return {
+                lat: parseFloat(data[0].lat),
+                lng: parseFloat(data[0].lon)
+            };
+        }
+    } catch (error) {
+        console.error('Geocoding error:', error);
+    }
+    return null;
+}
+</script>
+
+<style>
+/* Leaflet routing panel hide fix */
+.leaflet-routing-container {
+    display: none !important;
+}
+</style>
+{% endif %}
+{% endblock %}

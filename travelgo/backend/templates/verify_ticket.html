@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Ticket - TravelGo{% endblock %}
+
+{% block content %}
+<section class="verify-ticket-page">
+    <div class="container">
+        <div class="verify-container">
+            {% if valid %}
+            <!-- Valid Ticket -->
+            <div class="verify-card valid">
+                <div class="verify-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h1>Ticket Verified</h1>
+                <p class="verify-subtitle">This is a valid TravelGo ticket</p>
+                
+                <div class="verify-details">
+                    <div class="verify-row">
+                        <span class="label">Booking ID</span>
+                        <span class="value">{{ booking_id }}</span>
+                    </div>
+                    <div class="verify-row">
+                        <span class="label">Type</span>
+                        <span class="value">{{ type }}</span>
+                    </div>
+                    <div class="verify-row">
+                        <span class="label">Status</span>
+                        <span class="value status-badge status-{{ status|lower }}">
+                            {{ status|capitalize }}
+                        </span>
+                    </div>
+                    <div class="verify-row">
+                        <span class="label">{{ 'Rooms' if type == 'Hotel' else 'Passengers' }}</span>
+                        <span class="value">{{ passengers }}</span>
+                    </div>
+                    
+                    {% if additional_info %}
+                        {% if type in ['Flight', 'Train', 'Bus'] %}
+                        <div class="verify-row route">
+                            <span class="label">Route</span>
+                            <span class="value">
+                                {{ additional_info.get('source', 'N/A') }} 
+                                <i class="fas fa-long-arrow-alt-right"></i> 
+                                {{ additional_info.get('destination', 'N/A') }}
+                            </span>
+                        </div>
+                        <div class="verify-row">
+                            <span class="label">Departure</span>
+                            <span class="value">{{ additional_info.get('departure_time', 'N/A') }}</span>
+                        </div>
+                        {% if additional_info.get('seat_numbers') %}
+                        <div class="verify-row seats">
+                            <span class="label">Seat(s)</span>
+                            <span class="value seat-numbers">{{ additional_info.get('seat_numbers')|join(', ') }}</span>
+                        </div>
+                        {% endif %}
+                        {% elif type == 'Hotel' %}
+                        <div class="verify-row">
+                            <span class="label">Hotel</span>
+                            <span class="value">{{ additional_info.get('hotel_name', 'N/A') }}</span>
+                        </div>
+                        <div class="verify-row">
+                            <span class="label">Check-in</span>
+                            <span class="value">{{ additional_info.get('check_in', 'N/A') }}</span>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                
+                {% if authenticated is defined %}
+                <div class="auth-badge {{ 'authenticated' if authenticated else 'not-authenticated' }}">
+                    {% if authenticated %}
+                    <i class="fas fa-shield-alt"></i> Cryptographically Verified
+                    {% else %}
+                    <i class="fas fa-exclamation-triangle"></i> Hash verification failed
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <div class="verify-footer">
+                    <p><i class="fas fa-clock"></i> Verified at {{ now().strftime('%B %d, %Y %I:%M %p') if now else 'Current Time' }}</p>
+                </div>
+            </div>
+            {% else %}
+            <!-- Invalid Ticket -->
+            <div class="verify-card invalid">
+                <div class="verify-icon">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <h1>Ticket Not Found</h1>
+                <p class="verify-subtitle">{{ message or 'This ticket could not be verified' }}</p>
+                
+                <div class="verify-actions">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="fas fa-home"></i> Go to Home
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

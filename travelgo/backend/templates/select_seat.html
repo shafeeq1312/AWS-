@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Select Your Seat - TravelGo{% endblock %}
+
+{% block content %}
+<div class="seat-selection-page">
+    <div class="seat-container glass-card">
+        <div class="seat-header">
+            <h1><i class="fas fa-chair"></i> Select Your Seat</h1>
+            <p class="subtitle">
+                {% if booking_type == 'flight' %}
+                    <i class="fas fa-plane"></i> {{ item.provider_name or item.airline }}
+                {% elif booking_type == 'train' %}
+                    <i class="fas fa-train"></i> {{ item.provider_name or item.train_name }}
+                {% elif booking_type == 'bus' %}
+                    <i class="fas fa-bus"></i> {{ item.provider_name or item.operator }}
+                {% endif %}
+                &mdash; {{ item.source }} → {{ item.destination }}
+            </p>
+        </div>
+
+        <div class="seat-info">
+            <div class="info-card">
+                <i class="fas fa-calendar"></i>
+                <span>{{ item.departure_date }}</span>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-clock"></i>
+                <span>{{ item.departure_time }}</span>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-users"></i>
+                <span>{{ passengers }} passenger(s)</span>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-rupee-sign"></i>
+                <span>₹{{ item.price }} / seat</span>
+            </div>
+        </div>
+
+        <div class="seat-legend">
+            <div class="legend-item">
+                <div class="seat-demo available"></div>
+                <span>Available</span>
+            </div>
+            <div class="legend-item">
+                <div class="seat-demo selected"></div>
+                <span>Selected</span>
+            </div>
+            <div class="legend-item">
+                <div class="seat-demo booked"></div>
+                <span>Booked</span>
+            </div>
+        </div>
+
+        <div class="seat-layout-wrapper">
+            <!-- Vehicle Front -->
+            <div class="vehicle-front">
+                {% if booking_type == 'flight' %}
+                    <i class="fas fa-plane"></i> Cockpit
+                {% elif booking_type == 'train' %}
+                    <i class="fas fa-train"></i> Engine
+                {% elif booking_type == 'bus' %}
+                    <i class="fas fa-bus"></i> Driver
+                {% endif %}
+            </div>
+
+            <!-- Seat Grid -->
+            <div class="seat-grid" id="seatGrid">
+                {% for row in seat_layout %}
+                <div class="seat-row">
+                    <div class="row-number">{{ row.row }}</div>
+                    <div class="seats-left">
+                        {% for seat in row.left %}
+                        <div class="seat {{ seat.status }}" 
+                             data-seat-id="{{ seat.id }}"
+                             data-status="{{ seat.status }}"
+                             {% if seat.status == 'booked' %}title="Seat {{ seat.id }} - Already booked"{% else %}title="Seat {{ seat.id }} - Click to select"{% endif %}>
+                            {{ seat.id }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="aisle"></div>
+                    <div class="seats-right">
+                        {% for seat in row.right %}
+                        <div class="seat {{ seat.status }}"
+                             data-seat-id="{{ seat.id }}"
+                             data-status="{{ seat.status }}"
+                             {% if seat.status == 'booked' %}title="Seat {{ seat.id }} - Already booked"{% else %}title="Seat {{ seat.id }} - Click to select"{% endif %}>
+                            {{ seat.id }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Selection Summary -->
+        <div class="selection-summary" id="selectionSummary">
+            <h3><i class="fas fa-check-circle"></i> Your Selection</h3>
+            <div class="selected-seats-display">
+                <span id="selectedSeatsText">No seats selected</span>
+            </div>
+            <div class="total-price">
+                <span>Total Price:</span>
+                <strong id="totalPrice">₹0</strong>
+            </div>
+        </div>
+
+        <!-- Confirm Form -->
+        <form action="{{ url_for('bookings.confirm_seat', booking_type=booking_type, item_id=item._id) }}" method="POST" id="seatForm">
+            <input type="hidden" name="selected_seats" id="selectedSeatsInput" value="">
+            <input type="hidden" name="passengers" value="{{ passengers }}">
+            
+            <div class="seat-actions">
+                {% if booking_type == 'bus' %}
+                <a href="{{ url_for('buses.buses') }}" class="btn btn-secondary">
+                {% elif booking_type == 'flight' %}
+                <a href="{{ url_for('flights.flights') }}" class="btn btn-secondary">
+                {% elif booking_type == 'train' %}
+                <a href="{{ url_for('trains.trains') }}" class="btn btn-secondary">
+                {% else %}
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                {% endif %}
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+                <button type="submit" class="btn btn-primary" id="confirmBtn" disabled>
+                    <i class="fas fa-check"></i> Confirm Booking
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const seatGrid = document.getElementById('seatGrid');
+    const selectedSeatsInput = document.getElementById('selectedSeatsInput');
+    const selectedSeatsText = document.getElementById('selectedSeatsText');
+    const totalPrice = document.getElementById('totalPrice');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const maxSeats = {{ passengers }};
+    const pricePerSeat = {{ item.price }};
+    const bookedSeats = {{ booked_seats | list | tojson | safe }};
+    
+    let selectedSeats = [];
+
+    // Handle seat click
+    seatGrid.addEventListener('click', function(e) {
+        const seat = e.target.closest('.seat');
+        if (!seat) return;
+        
+        const seatId = seat.dataset.seatId;
+        const status = seat.dataset.status;
+        
+        // Can't select booked seats
+        if (status === 'booked') {
+            showToast('This seat is already booked', 'error');
+            return;
+        }
+        
+        // Toggle selection
+        if (seat.classList.contains('selected')) {
+            // Deselect
+            seat.classList.remove('selected');
+            selectedSeats = selectedSeats.filter(s => s !== seatId);
+        } else {
+            // Check if max seats reached
+            if (selectedSeats.length >= maxSeats) {
+                showToast(`You can only select ${maxSeats} seat(s)`, 'warning');
+                return;
+            }
+            // Select
+            seat.classList.add('selected');
+            selectedSeats.push(seatId);
+        }
+        
+        updateSelection();
+    });
+
+    function updateSelection() {
+        // Update hidden input
+        selectedSeatsInput.value = selectedSeats.join(',');
+        
+        // Update display
+        if (selectedSeats.length === 0) {
+            selectedSeatsText.textContent = 'No seats selected';
+        } else {
+            selectedSeatsText.textContent = selectedSeats.sort().join(', ');
+        }
+        
+        // Update price
+        const total = selectedSeats.length * pricePerSeat;
+        totalPrice.textContent = '₹' + total.toLocaleString('en-IN');
+        
+        // Enable/disable confirm button
+        confirmBtn.disabled = selectedSeats.length !== maxSeats;
+        
+        // Update button text
+        if (selectedSeats.length === maxSeats) {
+            confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Booking';
+        } else {
+            confirmBtn.innerHTML = `<i class="fas fa-chair"></i> Select ${maxSeats - selectedSeats.length} more seat(s)`;
+        }
+    }
+
+    function showToast(message, type) {
+        // Create toast notification
+        const toast = document.createElement('div');
+        toast.className = `toast-notification ${type}`;
+        toast.innerHTML = `
+            <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            <span>${message}</span>
+        `;
+        document.body.appendChild(toast);
+        
+        // Animate in
+        setTimeout(() => toast.classList.add('show'), 10);
+        
+        // Remove after 3 seconds
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // Refresh booked seats periodically (real-time updates)
+    setInterval(async function() {
+        try {
+            const response = await fetch(`/api/booked-seats/{{ booking_type }}/{{ item._id }}`);
+            const data = await response.json();
+            
+            if (data.booked_seats) {
+                // Update seat states
+                const newBookedSeats = new Set(data.booked_seats);
+                document.querySelectorAll('.seat').forEach(seat => {
+                    const seatId = seat.dataset.seatId;
+                    if (newBookedSeats.has(seatId) && !seat.classList.contains('booked')) {
+                        // Seat was just booked by someone else
+                        seat.classList.remove('selected');
+                        seat.classList.add('booked');
+                        seat.dataset.status = 'booked';
+                        
+                        // Remove from selection if selected
+                        if (selectedSeats.includes(seatId)) {
+                            selectedSeats = selectedSeats.filter(s => s !== seatId);
+                            updateSelection();
+                            showToast(`Seat ${seatId} was just booked by another user`, 'error');
+                        }
+                    }
+                });
+            }
+        } catch (err) {
+            console.log('Could not refresh seat data');
+        }
+    }, 5000); // Refresh every 5 seconds
+
+    // Form submission validation
+    document.getElementById('seatForm').addEventListener('submit', function(e) {
+        if (selectedSeats.length !== maxSeats) {
+            e.preventDefault();
+            showToast(`Please select exactly ${maxSeats} seat(s)`, 'error');
+        }
+    });
+
+    // Initial update
+    updateSelection();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Booking {{ booking.booking_id }} - TravelGo{% endblock %}
+
+{% block content %}
+<section class="booking-details-page">
+    <div class="container">
+        <div class="details-container">
+            <!-- Booking Header -->
+            <div class="details-header">
+                <div class="back-link">
+                    <a href="{{ url_for('bookings.booking_history') }}">
+                        <i class="fas fa-arrow-left"></i> Back to Bookings
+                    </a>
+                </div>
+                <div class="booking-title">
+                    <span class="type-icon type-{{ booking.type }}">
+                        <i class="fas fa-{{ 'plane' if booking.type == 'flight' else 'hotel' if booking.type == 'hotel' else 'train' if booking.type == 'train' else 'bus' }}"></i>
+                    </span>
+                    <div>
+                        <h1>{{ booking.booking_id }}</h1>
+                        <span class="booking-type-text">{{ booking.type|capitalize }} Booking</span>
+                    </div>
+                </div>
+                <div class="booking-status-large">
+                    <span class="status-badge status-{{ booking.status }} large">
+                        {% if booking.status == 'confirmed' %}
+                            <i class="fas fa-check-circle"></i>
+                        {% elif booking.status == 'cancelled' %}
+                            <i class="fas fa-times-circle"></i>
+                        {% else %}
+                            <i class="fas fa-clock"></i>
+                        {% endif %}
+                        {{ booking.status|capitalize }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Booking Details Grid -->
+            <div class="details-grid">
+                <!-- Trip/Stay Details -->
+                <div class="detail-card">
+                    <h3><i class="fas fa-info-circle"></i> {{ booking.type|capitalize }} Details</h3>
+                    <div class="detail-content">
+                        {% if booking.additional_info %}
+                            {% if booking.type == 'flight' %}
+                            <div class="detail-item">
+                                <label>Airline</label>
+                                <span>{{ booking.additional_info.get('airline', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Route</label>
+                                <span>{{ booking.additional_info.get('source', '') }} → {{ booking.additional_info.get('destination', '') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Departure Time</label>
+                                <span>{{ booking.additional_info.get('departure_time', 'N/A') }}</span>
+                            </div>
+                            {% if booking.additional_info.get('seat_numbers') %}
+                            <div class="detail-item seat-info">
+                                <label><i class="fas fa-chair"></i> Seat(s)</label>
+                                <span class="seat-numbers">{{ booking.additional_info.get('seat_numbers')|join(', ') }}</span>
+                            </div>
+                            {% endif %}
+                            {% elif booking.type == 'hotel' %}
+                            <div class="detail-item">
+                                <label>Hotel Name</label>
+                                <span>{{ booking.additional_info.get('hotel_name', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>City</label>
+                                <span>{{ booking.additional_info.get('city', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Check-in</label>
+                                <span>{{ booking.additional_info.get('check_in', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Check-out</label>
+                                <span>{{ booking.additional_info.get('check_out', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Nights</label>
+                                <span>{{ booking.additional_info.get('nights', 'N/A') }}</span>
+                            </div>
+                            {% elif booking.type == 'train' %}
+                            <div class="detail-item">
+                                <label>Train</label>
+                                <span>{{ booking.additional_info.get('train_name', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Train Number</label>
+                                <span>{{ booking.additional_info.get('train_number', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Route</label>
+                                <span>{{ booking.additional_info.get('source', '') }} → {{ booking.additional_info.get('destination', '') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Departure Time</label>
+                                <span>{{ booking.additional_info.get('departure_time', 'N/A') }}</span>
+                            </div>
+                            {% if booking.additional_info.get('seat_numbers') %}
+                            <div class="detail-item seat-info">
+                                <label><i class="fas fa-chair"></i> Seat(s)</label>
+                                <span class="seat-numbers">{{ booking.additional_info.get('seat_numbers')|join(', ') }}</span>
+                            </div>
+                            {% endif %}
+                            {% elif booking.type == 'bus' %}
+                            <div class="detail-item">
+                                <label>Operator</label>
+                                <span>{{ booking.additional_info.get('operator', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Bus Type</label>
+                                <span>{{ booking.additional_info.get('bus_type', 'N/A') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Route</label>
+                                <span>{{ booking.additional_info.get('source', '') }} → {{ booking.additional_info.get('destination', '') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <label>Departure Time</label>
+                                <span>{{ booking.additional_info.get('departure_time', 'N/A') }}</span>
+                            </div>
+                            {% if booking.additional_info.get('seat_numbers') %}
+                            <div class="detail-item seat-info">
+                                <label><i class="fas fa-chair"></i> Seat(s)</label>
+                                <span class="seat-numbers">{{ booking.additional_info.get('seat_numbers')|join(', ') }}</span>
+                            </div>
+                            {% endif %}
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Booking Summary -->
+                <div class="detail-card">
+                    <h3><i class="fas fa-receipt"></i> Booking Summary</h3>
+                    <div class="detail-content">
+                        <div class="detail-item">
+                            <label>Booking ID</label>
+                            <span class="highlight">{{ booking.booking_id }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>{{ 'Rooms' if booking.type == 'hotel' else 'Passengers' }}</label>
+                            <span>{{ booking.passengers }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Booking Date</label>
+                            <span>{{ booking.booking_date.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                        </div>
+                        {% if booking.get('payment_info') and booking.payment_info.get('method') %}
+                        <div class="detail-item">
+                            <label>Payment Method</label>
+                            <span>
+                                {% if booking.payment_info.method == 'upi' %}
+                                    <i class="fas fa-mobile-alt"></i> UPI
+                                    {% if booking.payment_info.get('upi_app') %}
+                                        ({{ booking.payment_info.upi_app|capitalize }})
+                                    {% endif %}
+                                {% elif booking.payment_info.method == 'card' %}
+                                    <i class="fas fa-credit-card"></i> Card ending ****{{ booking.payment_info.get('card_last4', '****') }}
+                                {% elif booking.payment_info.method == 'netbanking' %}
+                                    <i class="fas fa-university"></i> Net Banking
+                                    {% if booking.payment_info.get('bank') %}
+                                        ({{ booking.payment_info.bank|upper }})
+                                    {% endif %}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Payment Status</label>
+                            <span class="payment-status-paid">
+                                <i class="fas fa-check-circle"></i> {{ booking.payment_info.get('status', 'completed')|capitalize }}
+                            </span>
+                        </div>
+                        {% endif %}
+                        <div class="detail-item total">
+                            <label>Total Amount</label>
+                            <span class="amount">₹{{ "{:,.0f}".format(booking.total_price) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="details-actions">
+                <a href="{{ url_for('bookings.booking_history') }}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Back to Bookings
+                </a>
+                {% if booking.status == 'confirmed' %}
+                <a href="{{ url_for('bookings.download_ticket', booking_id=booking.booking_id) }}" class="btn btn-success">
+                    <i class="fas fa-qrcode"></i> Download Ticket
+                </a>
+                <form action="{{ url_for('bookings.cancel_booking', booking_id=booking.booking_id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times"></i> Cancel Booking
+                    </button>
+                </form>
+                {% endif %}
+                {% if booking.invoice_path %}
+                <a href="{{ url_for('bookings.download_invoice', booking_id=booking.booking_id) }}" class="btn btn-secondary">
+                    <i class="fas fa-file-invoice"></i> Download Invoice
+                </a>
+                {% endif %}
+                <button onclick="window.print()" class="btn btn-primary">
+                    <i class="fas fa-print"></i> Print Details
+                </button>
+            </div>
+
+            <!-- QR Code Preview -->
+            {% if booking.status == 'confirmed' %}
+            <div class="qr-preview-section">
+                <h3><i class="fas fa-qrcode"></i> Quick Scan</h3>
+                <p>Scan this QR code to verify your booking</p>
+                <div class="qr-code-container" id="qrCodeContainer">
+                    <div class="qr-loading">
+                        <i class="fas fa-spinner fa-spin"></i> Loading QR Code...
+                    </div>
+                </div>
+            </div>
+            <script>
+                // Load QR code
+                fetch('/get-qr/{{ booking.booking_id }}')
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.qr_code) {
+                            document.getElementById('qrCodeContainer').innerHTML = 
+                                `<img src="${data.qr_code}" alt="QR Code">`;
+                        }
+                    })
+                    .catch(err => {
+                        document.getElementById('qrCodeContainer').innerHTML = 
+                            '<p style="color:var(--text-muted)">QR code unavailable</p>';
+                    });
+            </script>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

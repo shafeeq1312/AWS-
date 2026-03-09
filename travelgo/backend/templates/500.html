@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}500 - Server Error - TravelGo{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="error-content">
+        <h1>500</h1>
+        <h2>Server Error</h2>
+        <p>Oops! Something went wrong on our end. Please try again later.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-home"></i> Back to Home
+        </a>
+    </div>
+</section>
+{% endblock %}

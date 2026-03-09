@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+
+# Flask
+instance/
+.webassets-cache
+
+# Environment variables
+.env
+*.env
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+travelgo/backend/invoices/*.pdf
+travelgo/backend/tickets/*.pdf
+tools/dynamodb-local/*.zip
+tools/dynamodb-local/shared-local-instance.db
+
+# Logs
+*.log

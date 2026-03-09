@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Book Hotel - TravelGo{% endblock %}
+
+{% block content %}
+<section class="booking-page">
+    <div class="container">
+        <div class="booking-container">
+            <!-- Hotel Info Card -->
+            {% set hotel_images = [
+                'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400&fit=crop',
+                'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600&h=400&fit=crop',
+                'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600&h=400&fit=crop',
+                'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600&h=400&fit=crop',
+                'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600&h=400&fit=crop'
+            ] %}
+            <div class="info-card hotel-info-card">
+                <div class="hotel-booking-image">
+                    <img src="{{ hotel_images[(hotel._id|string|length) % hotel_images|length] }}" 
+                         alt="{{ hotel.hotel_name or hotel.name }}"
+                         loading="lazy">
+                </div>
+                <div class="info-header">
+                    <i class="fas fa-hotel"></i>
+                    <h2>Hotel Details</h2>
+                </div>
+                <div class="info-body">
+                    <div class="info-row highlight">
+                        <span class="hotel-name">{{ hotel.hotel_name or hotel.name }}</span>
+                        <span class="hotel-rating">
+                            <i class="fas fa-star"></i> {{ hotel.rating }}
+                        </span>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ hotel.city }}</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-location-arrow"></i>
+                        <span>{{ hotel.address }}</span>
+                    </div>
+                    {% if hotel.amenities %}
+                    <div class="amenities-list">
+                        <strong>Amenities:</strong>
+                        <div class="amenity-tags">
+                            {% for amenity in hotel.amenities %}
+                            <span class="amenity-tag">{{ amenity }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="info-details">
+                        <div class="detail">
+                            <i class="fas fa-door-open"></i>
+                            <span>{{ hotel.available_rooms or hotel.rooms_available }} rooms available</span>
+                        </div>
+                    </div>
+                    <div class="info-price">
+                        <span class="label">Price per night</span>
+                        <span class="price">₹{{ "{:,.0f}".format(hotel.price_per_night) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Form -->
+            <div class="booking-form-card">
+                <div class="form-header">
+                    <h2><i class="fas fa-bed"></i> Book Your Stay</h2>
+                </div>
+                <form class="booking-form" method="POST" action="{{ url_for('hotels.book_hotel', hotel_id=hotel._id) }}">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="check_in">
+                                <i class="fas fa-calendar-check"></i> Check-in Date
+                            </label>
+                            <input type="date" id="check_in" name="check_in" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="check_out">
+                                <i class="fas fa-calendar-times"></i> Check-out Date
+                            </label>
+                            <input type="date" id="check_out" name="check_out" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rooms">
+                                <i class="fas fa-door-open"></i> Number of Rooms
+                            </label>
+                            <select id="rooms" name="rooms" required onchange="updateTotal()">
+                                {% for i in range(1, min((hotel.available_rooms or hotel.rooms_available or 5) + 1, 6)) %}
+                                <option value="{{ i }}">{{ i }} Room{{ 's' if i > 1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="nights">
+                                <i class="fas fa-moon"></i> Number of Nights
+                            </label>
+                            <input type="number" id="nights" name="nights" value="1" min="1" max="30" required onchange="updateTotal()">
+                        </div>
+                    </div>
+                    
+                    <div class="price-summary">
+                        <div class="summary-row">
+                            <span>Price per Night</span>
+                            <span id="basePrice">₹{{ "{:,.0f}".format(hotel.price_per_night) }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Rooms × Nights</span>
+                            <span id="roomNights">1 × 1</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total Amount</span>
+                            <span id="totalPrice">₹{{ "{:,.0f}".format(hotel.price_per_night) }}</span>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        <i class="fas fa-check"></i> Confirm Booking
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% block scripts %}
+<script>
+    const pricePerNight = {{ hotel.price_per_night }};
+    
+    function updateTotal() {
+        const rooms = document.getElementById('rooms').value;
+        const nights = document.getElementById('nights').value;
+        const total = pricePerNight * rooms * nights;
+        document.getElementById('roomNights').textContent = rooms + ' × ' + nights;
+        document.getElementById('totalPrice').textContent = '₹' + total.toLocaleString('en-IN');
+    }
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('check_in').min = today;
+    document.getElementById('check_out').min = today;
+    
+    document.getElementById('check_in').addEventListener('change', function() {
+        document.getElementById('check_out').min = this.value;
+    });
+</script>
+{% endblock %}
+{% endblock %}
